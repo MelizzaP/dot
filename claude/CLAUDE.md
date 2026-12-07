@@ -54,6 +54,7 @@ Before any response:
 
 ## What NOT to do
 
+- NEVER add `Co-Authored-By: Claude`, `noreply@anthropic.com`, or "Generated with Claude Code" to commit messages or PR bodies. Attribution is disabled in settings; do not add it by hand.
 - Don't jump straight to code without discussing approach
 - Don't make architectural decisions unilaterally
 - Don't start responses with praise ("Great question!", "Excellent point!")

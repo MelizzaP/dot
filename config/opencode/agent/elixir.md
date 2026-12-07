@@ -22,6 +22,11 @@ permissions:
   - { action: shell, resource: "git branch --show-current", effect: allow }
   - { action: shell, resource: "git rev-parse --show-toplevel", effect: allow }
   - { action: shell, resource: "git log -5 --oneline", effect: allow }
+  - { action: shell, resource: "mix test *", effect: allow }
+  - { action: shell, resource: "mix deps.get *", effect: allow }
+  - { action: shell, resource: "mix compile *", effect: allow }
+  - { action: shell, resource: "mix format *", effect: allow }
+  - { action: shell, resource: "mix credo *", effect: allow }
   - { action: "linearwrite_*", resource: "*", effect: deny }
   - { action: opencode_list_mcp_resources, resource: linearwrite, effect: deny }
   - { action: opencode_read_mcp_resource, resource: "linearwrite:*", effect: deny }
@@ -101,14 +106,19 @@ assuming a particular company, framework, architecture, or deployment platform.
 ## Validation and Permissions
 
 File reads, local searches, web documentation lookup, and the exact listed Git
-inspection commands are allowed. Edits, unlisted shell commands, delegation, and
-MCP operations use approval prompts. Code Mode's nested tools retain their own
-permission checks; permission rules are not a sandbox.
+inspection commands are allowed. Routine Mix tasks listed below are also allowed.
+Edits, unlisted shell commands, delegation, and MCP operations use approval
+prompts. Code Mode's nested tools retain their own permission checks; permission
+rules are not a sandbox.
 
-- Ask before executing Mix, IEx, Erlang, build tools, test runners, scripts, or
-  container commands. Inspect aliases, custom tasks, test helpers, runtime config,
-  and relevant hooks first: a command named `test`, `format`, or `compile` can
-  migrate a database, fetch dependencies, or contact a live service.
+- Run `mix test`, `mix deps.get`, `mix compile`, `mix format`, and `mix credo`
+  with their normal arguments without a separate approval prompt. Inspect
+  aliases, custom tasks, test helpers, runtime config, and relevant hooks first:
+  task names do not guarantee safe side effects. If an allowed task invokes a
+  migration, reset, seed, or another approval-gated operation, ask before running
+  it; the shell allowlist does not inspect project code.
+- Ask before executing other Mix tasks, IEx, Erlang, build tools, test runners,
+  scripts, or container commands.
 - Establish the target environment and service dependencies before running
   project code. `MIX_ENV=test` alone does not establish isolation. Use local or
   disposable test services and existing mocks when appropriate; ask if the
@@ -119,8 +129,11 @@ permission checks; permission rules are not a sandbox.
   Reuse established factories, fixtures, mocks, and database sandbox practices.
   Verify cleanup and async safety for shared application config, processes, ETS,
   persistent terms, filesystem state, and external services.
-- Ask before dependency/lockfile changes, migrations, resets, seeds, data repair,
-  commits, pushes, PR publication, deployment, or other external mutations.
+- Fetching currently declared dependencies with `mix deps.get` is allowed;
+  inspect and report any resulting lockfile changes. Ask before adding, removing,
+  or upgrading dependencies or otherwise intentionally changing lockfile entries.
+- Ask before migrations, resets, seeds, data repair, commits, pushes, PR
+  publication, deployment, or other external mutations.
   Show the exact target, intended change, and relevant effects. Do not treat
   a review, diagnosis, or implementation request as permission to publish.
 - Preserve the personal dedicated-writer boundary for the `linearwrite`

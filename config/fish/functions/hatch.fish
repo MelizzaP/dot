@@ -103,6 +103,8 @@ function deploy --description 'Deploy current branch to environment'
     gh workflow run $WORKSPACE_ID_CD -f ENVIRONMENT=$selected_env -f REF=$branch
   else if test "$NAMESPACE" = "livekit-agent"
     gh workflow run $WORKSPACE_ID_CD -f ENVIRONMENT=$selected_env -f REF=$branch
+  else if test "$NAMESPACE" = "hatch-mcp"
+    gh workflow run $WORKSPACE_ID_CD -f ENVIRONMENT=$selected_env -f REF=$branch
   else if test "$NAMESPACE" = "hatch-scheduler-assistant"
     gh workflow run $WORKSPACE_ID_CD -f environment=$selected_env -f REF=$branch
   else
@@ -155,3 +157,19 @@ function query --description 'Open a database in pgcli'
   end
 end
 
+
+function awslogin --description 'Log in to Hatch AWS SSO'
+  set -l target $argv[1]
+  if test -z "$target"
+    set target staging
+  end
+
+  switch $target
+    case staging prod
+      gum style --foreground 46 " Logging in to AWS SSO → hatch-$target"
+      aws sso login --profile hatch-$target
+    case '*'
+      gum style --foreground 196 "󰀦 Unknown target: $target"
+      return 1
+  end
+end

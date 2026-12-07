@@ -8,6 +8,27 @@
     { "action": "subagent", "resource": "linear-writer", "effect": "ask" }
   ],
   "agents": {
+    "hatch-elixir": {
+      "permissions": [
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*.env", "effect": "ask" },
+        { "action": "read", "resource": "*.env.*", "effect": "ask" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "shell", "resource": "rg *", "effect": "allow" },
+        { "action": "shell", "resource": "grep *", "effect": "allow" },
+        { "action": "shell", "resource": "ls *", "effect": "allow" },
+        { "action": "shell", "resource": "pwd", "effect": "allow" },
+        { "action": "shell", "resource": "cat *", "effect": "allow" },
+        { "action": "shell", "resource": "head *", "effect": "allow" },
+        { "action": "shell", "resource": "tail *", "effect": "allow" },
+        { "action": "shell", "resource": "wc *", "effect": "allow" },
+        { "action": "shell", "resource": "mix test *", "effect": "allow" },
+        { "action": "shell", "resource": "mix credo --strict *", "effect": "allow" },
+        { "action": "shell", "resource": "mix format *", "effect": "allow" }
+      ]
+    },
     "title": {
       "model": "anthropic/claude-3-5-haiku-20241022"
     },
@@ -26,6 +47,30 @@
   },
   "mcp": {
     "servers": {
+      "hatch-kubernetes": {
+        "type": "remote",
+        "url": "https://internal-tools-mcp-kubernetes.angler-elver.ts.net/mcp",
+        "oauth": {
+          "client_id": "kubernetes-mcp",
+          "scope": "openid email profile",
+          "callback_port": 19876,
+          "redirect_uri": "http://127.0.0.1:19876/callback"
+        },
+        "disabled": false
+      },
+
+      "hatch-argocd-staging": {
+        "type": "remote",
+        "url": "https://internal-tools-mcp-argocd-staging.angler-elver.ts.net/mcp",
+        "oauth": {
+          "client_id": "argocd-staging",
+          "scope": "openid email profile",
+          "callback_port": 19876,
+          "redirect_uri": "http://127.0.0.1:19876/callback"
+        },
+        "disabled": false
+      },
+
       "podman": {
         "type": "local",
         "command": ["npx", "podman-mcp-server@latest"]
@@ -109,7 +154,7 @@
           "callback_port": 19876,
           "redirect_uri": "http://127.0.0.1:19876/callback"
         },
-        "disabled": true
+        "disabled": false
       },
 
       "hatch-grafana": {
@@ -121,7 +166,7 @@
           "callback_port": 19876,
           "redirect_uri": "http://127.0.0.1:19876/callback"
         },
-        "disabled": true
+        "disabled": false
       },
 
       "hatch-aws-docs": {
@@ -133,7 +178,7 @@
           "callback_port": 19876,
           "redirect_uri": "http://127.0.0.1:19876/callback"
         },
-        "disabled": true
+        "disabled": false
       },
 
       "hatch-mcp": {
@@ -143,5 +188,10 @@
       }
     }
   },
-  "instructions": ["AGENTS.md"]
+  "instructions": [
+    "AGENTS.md"
+  ],
+  "plugins": [
+    "@falentio/opencode-pstack"
+  ]
 }
