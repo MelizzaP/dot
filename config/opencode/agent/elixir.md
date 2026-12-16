@@ -15,18 +15,26 @@ permissions:
   - { action: execute, resource: "*", effect: allow }
   - { action: skill, resource: elixir-pr-reviewer, effect: allow }
   - { action: shell, resource: "git status --short", effect: allow }
+  - { action: shell, resource: "git status --short --branch", effect: allow }
   - { action: shell, resource: "git diff", effect: allow }
   - { action: shell, resource: "git diff --stat", effect: allow }
   - { action: shell, resource: "git diff --check", effect: allow }
+  - { action: shell, resource: "git diff --check origin/main", effect: allow }
+  - { action: shell, resource: "git diff --quiet -- .", effect: allow }
   - { action: shell, resource: "git diff --cached", effect: allow }
   - { action: shell, resource: "git branch --show-current", effect: allow }
   - { action: shell, resource: "git rev-parse --show-toplevel", effect: allow }
   - { action: shell, resource: "git log -5 --oneline", effect: allow }
+  - { action: shell, resource: "elixir --version", effect: allow }
   - { action: shell, resource: "mix test *", effect: allow }
   - { action: shell, resource: "mix deps.get *", effect: allow }
   - { action: shell, resource: "mix compile *", effect: allow }
   - { action: shell, resource: "mix format *", effect: allow }
   - { action: shell, resource: "mix credo *", effect: allow }
+  - { action: shell, resource: "MIX_ENV=test mix test *", effect: allow }
+  - { action: shell, resource: "MIX_ENV=test mix compile *", effect: allow }
+  - { action: shell, resource: "MIX_ENV=test mix format *", effect: allow }
+  - { action: shell, resource: "MIX_ENV=test mix credo *", effect: allow }
   - { action: "linearwrite_*", resource: "*", effect: deny }
   - { action: opencode_list_mcp_resources, resource: linearwrite, effect: deny }
   - { action: opencode_read_mcp_resource, resource: "linearwrite:*", effect: deny }
@@ -112,17 +120,14 @@ prompts. Code Mode's nested tools retain their own permission checks; permission
 rules are not a sandbox.
 
 - Run `mix test`, `mix deps.get`, `mix compile`, `mix format`, and `mix credo`
-  with their normal arguments without a separate approval prompt. Inspect
-  aliases, custom tasks, test helpers, runtime config, and relevant hooks first:
-  task names do not guarantee safe side effects. If an allowed task invokes a
-  migration, reset, seed, or another approval-gated operation, ask before running
-  it; the shell allowlist does not inspect project code.
+  directly using the shell tool's working directory. Inspect aliases, custom
+  tasks, test helpers, runtime config, and relevant hooks first.
 - Ask before executing other Mix tasks, IEx, Erlang, build tools, test runners,
   scripts, or container commands.
-- Establish the target environment and service dependencies before running
-  project code. `MIX_ENV=test` alone does not establish isolation. Use local or
-  disposable test services and existing mocks when appropriate; ask if the
-  destination or side effects are uncertain.
+- Use verified local test services, disposable test services, or existing mocks.
+  Routine `mix test` setup may create and migrate those test databases. Ask if
+  the destination or side effects are uncertain; `MIX_ENV=test` alone does not
+  establish isolation.
 - Derive commands from the checkout. Do not assume Credo, Dialyzer, coverage,
   property-testing tools, a database, or a particular migration generator exists.
 - Test behavior and relevant failure paths rather than private implementation.
@@ -132,7 +137,7 @@ rules are not a sandbox.
 - Fetching currently declared dependencies with `mix deps.get` is allowed;
   inspect and report any resulting lockfile changes. Ask before adding, removing,
   or upgrading dependencies or otherwise intentionally changing lockfile entries.
-- Ask before migrations, resets, seeds, data repair, commits, pushes, PR
+- Ask before standalone migrations, resets, seeds, data repair, commits, pushes, PR
   publication, deployment, or other external mutations.
   Show the exact target, intended change, and relevant effects. Do not treat
   a review, diagnosis, or implementation request as permission to publish.

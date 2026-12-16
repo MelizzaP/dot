@@ -2,8 +2,9 @@
 name: job-search
 description: |
   Search for new Senior/Staff+ engineering job postings matching Melissa's resume and stack,
-  compare each against her resume for overlaps and gaps, dedupe against previously-seen
-  postings, and email a digest. Use when: running the weekly job search, checking for new
+  compare each against her resume for overlaps and gaps, flag each company's leadership-stability
+  signals (layoffs, acquisitions, exec churn), dedupe against previously-seen postings, and email
+  a digest. Use when: running the weekly job search, checking for new
   postings on demand. Keywords: job search, job hunt, job postings, career watchlist,
   resume comparison, job digest, weekly job scan.
 allowed-tools: Bash, Read, Write, WebFetch, WebSearch
@@ -14,8 +15,8 @@ user-invocable: true
 
 Finds new Senior/Staff+ engineering postings from a fixed company watchlist plus general web
 search, filters them against comp/location/seniority criteria, compares each surviving posting
-against Melissa's resume (explicit overlaps and gaps), dedupes against previously-seen postings,
-and emails a digest. LinkedIn and Indeed are deliberately excluded as sources — neither offers a
+against Melissa's resume (explicit overlaps and gaps), rates each company's leadership stability
+from public signals, dedupes against previously-seen postings, and emails a digest. LinkedIn and Indeed are deliberately excluded as sources — neither offers a
 usable public job-search API and scraping either violates their ToS.
 
 ## Usage
@@ -60,9 +61,12 @@ Abort with a clear message if any of these aren't met:
    posting wants) and **Gaps** (things the posting wants that aren't evidenced in the resume).
    This is a judgment call each run, not a keyword-matching script — read both documents and
    reason about them.
-8. **If nothing new survives**: report "no new postings this run" in chat and stop. Do not send
+8. **Leadership signal check**: for each distinct company among the surviving postings, rate
+   leadership stability (see Leadership signal check below). Check the cache first, and research
+   only companies whose entries are missing or stale.
+9. **If nothing new survives**: report "no new postings this run" in chat and stop. Do not send
    an email. Do not touch `seen.json`.
-9. **Otherwise, compose and send**:
+10. **Otherwise, compose and send**:
    - Write the digest (see format below) to `~/.local/state/job-search/digest-<YYYY-MM-DD>.txt`.
    - If `--dry-run`: print the digest to chat and stop here.
    - Otherwise: run
@@ -117,7 +121,48 @@ config). Format:
   tokens) stripped. If a posting has no stable URL, fall back to `"company::normalized-title"`.
 - Run `mkdir -p ~/.local/state/job-search` at the start of every real run (idempotent).
 - Write the merged dict back only after a successful (non-dry-run) email send — see Pipeline
-  step 9.
+  step 10.
+
+## Leadership signal check
+
+Melissa's recurring problem at past jobs has been weak or unstable leadership, not the work. This
+step **flags only and never filters**. A Red company still appears in the digest. She decides.
+
+Research each company with `WebSearch`/`WebFetch`, covering roughly the last 18 months:
+
+| Signal | What to look for | Weight |
+|---|---|---|
+| Layoffs | Announced cuts (news, layoffs.fyi), especially repeated rounds or cuts to engineering | High |
+| M&A | Recently acquired, being acquired, or doing a large merger. Post-acquisition integration is the worst case. | High |
+| Exec churn | CEO/CTO/VP Eng/CPO departures or replacements | High |
+| Reorgs | Publicly reported restructurings or "strategic realignment" | Medium |
+| Financial footing | For private companies, last funding round date/size and down rounds. For public companies, a stock collapse or profit warnings. | Medium |
+| Strategy clarity | Pivots, shutdowns of product lines, or leadership publicly questioning the product | Medium |
+
+Rating:
+- **Green**: no high-weight signals and at most one medium.
+- **Yellow**: one high-weight signal, or two or more medium.
+- **Red**: two or more high-weight signals, or any active acquisition/integration.
+- **Unknown**: nothing substantive found. Never infer a rating from absence of evidence, and never
+  invent signals. Every signal listed must have a source URL.
+
+Glassdoor/Blind usually block automated fetches. Don't rely on them, and don't present scraped
+snippets as reviews.
+
+Cache results at `~/.local/state/job-search/leadership.json`, keyed by company name:
+
+```json
+{
+  "Sierra": {
+    "rating": "Green",
+    "signals": [{ "summary": "Series D, $X, 2026-03", "url": "https://..." }],
+    "checked": "2026-12-08"
+  }
+}
+```
+
+Reuse entries checked within the last 30 days. Write the cache on every real run, including runs
+with no email sent, because the research is valid either way. Skip the write on `--dry-run`.
 
 ## Digest format
 
@@ -134,7 +179,13 @@ Gaps:
 - ...
 
 Fit: Strong / Possible / Stretch — one-line rationale
+
+Leadership: Green / Yellow / Red / Unknown
+- <signal> (<source URL>)
+Ask in interview: <1–2 questions targeting the specific signals, e.g. "How did the post-acquisition reorg change who sets technical direction?">
 ```
+
+Order by fit first. Within the same fit tier, put Green/Unknown before Yellow before Red.
 
 ## Manual setup (one-time, done by Melissa — not automated by this skill)
 

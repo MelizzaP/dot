@@ -28,5 +28,5 @@ function speak_lines --description "Read specified lines from a file using text-
     end
 
     # Use sed to extract lines and pipe to say
-    sed -n "$start_line,$end_line p" $filepath | say -r $rate --progress --voice=Karen
+    sed -n "$start_line,$end_line p" $filepath | speak_text $rate --progress
 end

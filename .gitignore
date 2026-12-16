@@ -12,6 +12,9 @@ config/**
 !config/opencode
 !config/opencode/agent
 !config/opencode/agent/elixir.md
+!config/opencode/skills
+!config/opencode/skills/grilling
+!config/opencode/skills/grilling/SKILL.md
 config/fish/fish_variables
 cli/**
 
