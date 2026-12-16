@@ -1,12 +1,12 @@
 ---
 name: speak
-description: Read Claude's previous reply aloud with the speak_text fish function (Karen voice), skipping code blocks, tables, and markdown. Use /speak, /speak <rate>, or /speak stop.
+description: Read Claude's previous reply aloud with Hope on ElevenLabs when ELEVENLABS_API_KEY is set, or Karen on macOS.
 argument-hint: "[rate | stop]"
 disable-model-invocation: true
 allowed-tools: Bash(python3 -I ~/.claude/skills/speak/speak.py:*)
 ---
 
-Run exactly this command once, then reply with only its one-line output:
+Accept an empty argument, a positive integer, or `stop`. Run this command once and reply with only its one-line output:
 
 ```bash
 python3 -I ~/.claude/skills/speak/speak.py $ARGUMENTS

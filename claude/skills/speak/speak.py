@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read the previous Claude Code reply aloud through the speak_text fish function.
+"""Read the previous Claude Code reply aloud with the shared /speak player.
 
 Usage: speak.py [rate] | speak.py stop | speak.py --dry-run [rate]
 """
@@ -7,6 +7,7 @@ Usage: speak.py [rate] | speak.py stop | speak.py --dry-run [rate]
 from __future__ import annotations
 
 import contextlib
+import fcntl
 import json
 import os
 import re
@@ -18,8 +19,6 @@ from pathlib import Path
 
 STATE_DIR = Path(tempfile.gettempdir()) / "claude-speak"
 PID_FILE = STATE_DIR / "pgid"
-TEXT_FILE = STATE_DIR / "reply.txt"
-SPEAK_TEXT = Path.home() / ".config" / "fish" / "functions" / "speak_text.fish"
 
 PATH = re.compile(r"(?<![\w/])(?:~|\.{1,2})?/(?:[\w.@-]+/)*([\w.@-]+)(?::\d+(?::\d+)?)?")
 URL = re.compile(r"https?://\S+")
@@ -30,6 +29,7 @@ STRONG = re.compile(r"(\*\*|__)(.+?)\1")
 EMPHASIS = re.compile(r"(?<!\w)[*_](\S(?:.*?\S)?)[*_](?!\w)")
 LIST_MARKER = re.compile(r"^\s*(?:[-*+]|#+|>+)\s+")
 RULE = re.compile(r"^\s*([-*_])(?:\s*\1){2,}\s*$")
+SPEAK_STATUS = re.compile(r"speak: (?:reading \d+ words|stopped)")
 MAX_INLINE_CODE = 40
 DEFAULT_RATE = "300"
 
@@ -53,7 +53,7 @@ def is_prompt(entry: dict) -> bool:
 
 
 def previous_reply(transcript: Path) -> str:
-    finished: list[str] = []
+    finished = ""
     segment: list[str] = []
     last_text = ""
     with transcript.open() as lines:
@@ -66,7 +66,9 @@ def previous_reply(transcript: Path) -> str:
                 continue
             if entry["type"] == "user":
                 if is_prompt(entry):
-                    finished.append("\n\n".join(segment) or last_text)
+                    reply = ("\n\n".join(segment) or last_text).strip()
+                    if reply and not SPEAK_STATUS.fullmatch(reply):
+                        finished = reply
                     segment, last_text = [], ""
                 continue
             for block in entry.get("message", {}).get("content") or []:
@@ -77,7 +79,7 @@ def previous_reply(transcript: Path) -> str:
                     # Text before a tool call is narration; the reply is what follows the last call.
                     segment = []
     # The /speak invocation opened the newest turn, so the reply to read closed an earlier one.
-    return next((text for text in reversed(finished) if text.strip()), "")
+    return finished
 
 
 def speakable_code(match: re.Match) -> str:
@@ -112,38 +114,43 @@ def to_speech(markdown: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", text).strip()
 
 
-def stop() -> None:
-    with contextlib.suppress(FileNotFoundError, ValueError, ProcessLookupError, PermissionError):
-        os.killpg(int(PID_FILE.read_text()), signal.SIGTERM)
-    PID_FILE.unlink(missing_ok=True)
+def replace_playback(text: str | None, rate: str = DEFAULT_RATE) -> None:
+    """Serialize stop and replacement across concurrent Claude Code sessions."""
+    STATE_DIR.mkdir(mode=0o700, exist_ok=True)
+    with PID_FILE.open("a+") as pgid:
+        fcntl.flock(pgid, fcntl.LOCK_EX)
+        pgid.seek(0)
+        with contextlib.suppress(ValueError, ProcessLookupError, PermissionError):
+            previous = int(pgid.read())
+            if previous > 1:
+                os.killpg(previous, signal.SIGTERM)
+        pgid.truncate(0)
+        if text is None:
+            return
 
-
-def speak(text: str, rate: str | None) -> None:
-    STATE_DIR.mkdir(exist_ok=True)
-    TEXT_FILE.write_text(text)
-    with TEXT_FILE.open() as stdin:
-        process = subprocess.Popen(
-            # --no-config skips shell startup (mise, prompts); load only the function we need.
-            ["fish", "--no-config", "-c", f"source {SPEAK_TEXT}; speak_text $argv"]
-            + ([rate] if rate else []),
-            stdin=stdin,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            start_new_session=True,
-        )
-    PID_FILE.write_text(str(process.pid))
+        with tempfile.TemporaryFile() as stdin:
+            stdin.write(text.encode())
+            stdin.seek(0)
+            process = subprocess.Popen(
+                ["fish", "-c", "exec ~/.dot/bin/speak-reply $argv", rate],
+                stdin=stdin,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+        pgid.write(str(process.pid))
 
 
 def main(args: list[str]) -> None:
     dry_run = "--dry-run" in args
     args = [arg for arg in args if arg != "--dry-run"]
-    if args[:1] == ["stop"]:
-        stop()
+    if args == ["stop"]:
+        replace_playback(None)
         print("speak: stopped")
         return
     rate = args[0] if args else DEFAULT_RATE
-    if rate and not rate.isdigit():
-        sys.exit(f"speak: rate must be words per minute, got {rate!r}")
+    if len(args) > 1 or not rate.isascii() or not rate.isdigit() or int(rate) < 1:
+        sys.exit("speak: expected a positive rate or stop")
 
     session_id = os.environ.get("CLAUDE_CODE_SESSION_ID")
     if not session_id:
@@ -154,8 +161,7 @@ def main(args: list[str]) -> None:
     if dry_run:
         print(text)
         return
-    stop()
-    speak(text, rate)
+    replace_playback(text, rate)
     print(f"speak: reading {len(text.split())} words")
 
 
