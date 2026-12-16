@@ -1,0 +1,81 @@
+#!/usr/bin/python3 -I
+"""Play a cleaned reply from stdin. Both /speak commands stop this same PID."""
+
+import json
+import os
+import sys
+import tempfile
+from contextlib import closing
+from http.client import HTTPException, HTTPSConnection
+from urllib.parse import quote
+
+HOPE = "OYTbf65OHHFELVut7v2H"
+DEFAULT_RATE = 300
+
+
+class SpeechError(Exception):
+    """A short explanation safe to read aloud before falling back to Karen."""
+
+
+def synthesize(text: str, rate: int, key: str) -> bytes:
+    if len(text) > 40_000:
+        raise SpeechError("This reply is too long for ElevenLabs.")
+
+    voice = os.environ.get("ELEVENLABS_VOICE_ID", "").strip() or HOPE
+    # ElevenLabs takes a multiplier. Use the existing /speak default as natural pace.
+    speed = max(0.7, min(1.2, rate / DEFAULT_RATE))
+    body = json.dumps(
+        {
+            "text": text,
+            "model_id": "eleven_flash_v2_5",
+            "voice_settings": {"speed": speed},
+        }
+    )
+    with closing(HTTPSConnection("api.elevenlabs.io", timeout=30)) as connection:
+        connection.request(
+            "POST",
+            f"/v1/text-to-speech/{quote(voice, safe='')}?output_format=mp3_44100_128",
+            body=body,
+            headers={
+                "xi-api-key": key,
+                "Content-Type": "application/json",
+                "Accept": "audio/mpeg",
+            },
+        )
+        with connection.getresponse() as response:
+            if response.status != 200:
+                raise SpeechError(f"ElevenLabs returned status {response.status}.")
+            if response.getheader("Content-Type", "").lower().startswith("audio/"):
+                audio = response.read()
+                if audio:
+                    return audio
+    raise SpeechError("ElevenLabs returned no audio.")
+
+
+def replace_stdin(data: bytes) -> None:
+    # afplay needs a seekable file. Keep only its descriptor across exec.
+    with tempfile.TemporaryFile() as source:
+        source.write(data)
+        source.seek(0)
+        os.dup2(source.fileno(), 0)
+
+
+def play(rate: str) -> None:
+    key = os.environ.pop("ELEVENLABS_API_KEY", "").strip()
+    if key:
+        text = sys.stdin.read()
+        try:
+            audio = synthesize(text, int(rate), key)
+        except SpeechError as error:
+            reason = str(error)
+        except (HTTPException, OSError, ValueError):
+            reason = "ElevenLabs is unavailable."
+        else:
+            replace_stdin(audio)
+            os.execl("/usr/bin/afplay", "afplay", "/dev/stdin")
+        replace_stdin(f"{reason} Using Karen.\n{text}".encode())
+    os.execl("/usr/bin/say", "say", "-v", "Karen", "-r", rate)
+
+
+if __name__ == "__main__":
+    play(sys.argv[1] if len(sys.argv) > 1 else str(DEFAULT_RATE))
