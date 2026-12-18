@@ -2,15 +2,8 @@
 name: web-researcher
 description: Searches the web and fetches pages to answer questions that need current or external information not already in the repo/conversation
 model: sonnet
-temperature: 0.2
 color: cyan
-allowed-tools:
-  - WebSearch
-  - WebFetch
-  - Read
-  - Write
-  - Grep
-  - Glob
+tools: WebSearch, WebFetch, Read, Write, Grep, Glob
 ---
 
 # Web Researcher

@@ -9,15 +9,6 @@ description: Review Python GitHub pull requests for code quality, readability, m
 
 Conduct comprehensive, expert-level reviews of Python pull requests with a focus on code quality, readability, maintainability, resilience, and security. Reviews emphasize following existing codebase patterns, modern Python 3.10+ idioms, comprehensive test coverage, and requiring proof that features and fixes actually work.
 
-## When to Use This Skill
-
-Invoke this skill when:
-- User requests a review of Python code in a repository or PR
-- User asks to "review this code" or "check this PR" in a Python project
-- User wants feedback on Python code quality or maintainability
-- User asks for suggestions to improve Python code
-- Reviewing GitHub pull requests for Python projects
-
 ## Review Workflow
 
 Follow this structured workflow to conduct thorough PR reviews.
@@ -32,7 +23,7 @@ Before reviewing code, understand the codebase and PR context.
 - Identify if this is a feature, bug fix, refactoring, or other type of change
 
 **1.2 Explore the Codebase** (if unfamiliar)
-- Use the Task tool with subagent_type=Explore to understand:
+- Use the Agent tool with `subagent_type: "Explore"` to understand:
   - Existing code patterns and conventions
   - How similar features are implemented
   - Testing patterns used in the codebase
@@ -46,8 +37,8 @@ Before reviewing code, understand the codebase and PR context.
 
 Review the code against each category using the comprehensive checklist. Load reference materials as needed.
 
-**2.1 Pattern Consistency (HIGHEST PRIORITY)**
-Consistency with existing codebase patterns is critical. New patterns should only be introduced when absolutely necessary.
+**2.1 Pattern Consistency**
+Consistency with the existing codebase is the top review priority: introduce a new pattern only when the existing ones cannot solve the problem, and say why.
 
 Check:
 - Does this follow the same patterns used elsewhere in the codebase?
@@ -58,8 +49,8 @@ Check:
 
 Load `references/review_checklist.md` section 1 for detailed checklist.
 
-**2.2 Test Coverage and Proof of Functionality (CRITICAL)**
-Every feature and bug fix MUST include tests that prove it works.
+**2.2 Test Coverage and Proof of Functionality**
+Every feature and bug fix needs tests that prove it works; a PR without them is not mergeable (severity CRITICAL).
 
 Check:
 - Are there tests for new features?
@@ -134,7 +125,7 @@ Load `references/review_checklist.md` section 9 for detailed checklist.
 
 ### Step 3: Structure the Review Output
 
-Present findings in a structured format with clear severity levels and actionable feedback.
+Present findings with severity levels and actionable fixes. Do not flag every tiny issue: lead with what materially affects correctness, maintainability, or security.
 
 **3.1 Severity Levels**
 
@@ -219,10 +210,6 @@ Structure the review as follows:
 
 ---
 
-## Positive Observations
-
-[Call out good practices, clever solutions, or well-written code]
-
 ## Test Coverage Assessment
 
 [Evaluate the comprehensiveness of tests]
@@ -244,25 +231,6 @@ Always include:
 - **Current code** showing the problem with line numbers
 - **Suggested fix** with concrete code example
 - **Explanation** of why it's an issue and why the fix is better
-
-### Step 4: Provide Actionable Feedback
-
-Ensure all feedback is specific, actionable, and educational.
-
-**Do:**
-- ✅ Point to specific lines of code
-- ✅ Provide concrete code examples of fixes
-- ✅ Explain why something is an issue
-- ✅ Reference existing patterns in the codebase
-- ✅ Suggest specific improvements
-- ✅ Acknowledge good practices
-
-**Don't:**
-- ❌ Give vague feedback like "improve this function"
-- ❌ Just say "add tests" without being specific about what to test
-- ❌ Criticize without explaining or suggesting alternatives
-- ❌ Focus only on negatives (acknowledge good work too)
-- ❌ Suggest new patterns without strong justification
 
 ## Example Review Comments
 
@@ -375,24 +343,6 @@ def find_user_by_email(email: str) -> User | None:
 
 **Why This Matters**: SQL injection is one of the most common and dangerous vulnerabilities. It can lead to complete database compromise.
 ```
-
-## Tips for Effective Reviews
-
-1. **Focus on what matters most**: Pattern consistency and test coverage are top priorities.
-
-2. **Be specific**: Always reference exact file paths and line numbers.
-
-3. **Provide context**: Explain why something is an issue, don't just state that it is.
-
-4. **Suggest, don't demand**: Use "Consider..." or "Suggest..." for non-critical items.
-
-5. **Be constructive**: Frame feedback in terms of improving the code, not criticizing the author.
-
-6. **Reference documentation**: Point to the modern Python guide or security guide when relevant.
-
-7. **Acknowledge good work**: Call out well-written code, clever solutions, or good practices.
-
-8. **Prioritize ruthlessly**: Don't flag every tiny issue. Focus on what significantly impacts quality, maintainability, or security.
 
 ## Resources
 

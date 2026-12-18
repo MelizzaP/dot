@@ -9,17 +9,9 @@ description: Review Elixir pull requests for code quality, readability, Elixir/O
 
 Review Elixir pull requests comprehensively, focusing on code quality, Elixir/OTP best practices from "Elixir in Action", style guide compliance, behavior-based test coverage, and modern idiomatic Ecto/Phoenix standards. Ensure new code maintains existing patterns in the codebase rather than introducing inconsistencies.
 
-## When to Use This Skill
-
-Invoke this skill when:
-- User asks to review code in Elixir projects (hatch-elixir, hatch-integrations, etc.)
-- User mentions analyzing or reviewing pull requests
-- User requests code quality assessment for Elixir code
-- User asks to check code against style guides or best practices
-
 ## Review Workflow
 
-Follow this systematic workflow when reviewing Elixir PRs:
+Gather context first (section 1). Then review along whichever of the dimensions in sections 2-7 the diff actually touches, weighting by risk rather than walking every list. Finish with the structured feedback in section 8.
 
 ### 1. Understand the Change Context
 
@@ -61,7 +53,7 @@ Follow this systematic workflow when reviewing Elixir PRs:
 1. **Module organization** - Check against the style guide's module attribute ordering
 2. **Function structure** - Verify proper function head usage, pattern matching, guards
 3. **Naming conventions** - Ensure snake_case, CamelCase, and boolean function suffixes are correct
-4. **Process design** - For GenServers, verify all callbacks are implemented, especially `handle_info/2`
+4. **Process design** - For GenServers, check that unexpected messages are handled deliberately rather than swallowed by a catch-all `handle_info/2`
 5. **Error handling** - Check for proper "let it crash" philosophy, appropriate use of try/rescue
 6. **Data structures** - Verify appropriate use of Maps, Lists, Structs, Keyword lists
 
@@ -225,7 +217,7 @@ Read references/testing_practices.md
 
 ### 7. Check Pattern Consistency
 
-**This is critical: New code must maintain existing patterns.**
+**New code must maintain existing patterns.**
 
 **Compare new code against existing patterns:**
 
@@ -301,31 +293,28 @@ For each issue, provide:
 
 **Example format:**
 ```
-⚠️ **GenServer missing handle_info callback**
+⚠️ **Catch-all handle_info/2 silently drops unexpected messages**
 
 Location: `lib/my_app/cache.ex:23`
 
 Current code:
 ```elixir
-def handle_cast({:put, key, value}, state) do
-  {:noreply, Map.put(state, key, value)}
-end
-```
-
-Issue: GenServer doesn't implement `handle_info/2`, which means unexpected messages will crash the process.
-
-Reference: OTP Best Practices - "Always implement handle_info/2 to prevent crashes from unexpected messages"
-
-Suggested fix:
-```elixir
-def handle_cast({:put, key, value}, state) do
-  {:noreply, Map.put(state, key, value)}
-end
-
 def handle_info(_msg, state) do
   {:noreply, state}
 end
 ```
+
+Issue: Any message this process was not designed for is swallowed without a trace. The default `handle_info/2` from `use GenServer` already logs unexpected messages, so this clause only removes the signal.
+
+Reference: Assertive Elixir - "Defensive coding that masks bugs instead of surfacing them"
+
+Suggested fix:
+```elixir
+def handle_info({:expire, key}, state) do
+  {:noreply, Map.delete(state, key)}
+end
+```
+Delete the catch-all; if one is genuinely needed, have it `Logger.warning/1` the message it drops.
 
 #### ❓ Open Questions
 

@@ -4,10 +4,9 @@ allowed-tools:
   - Glob
   - Grep
   - Bash
-  - Task
+  - Agent
   - TodoWrite
   - AskUserQuestion
-  - mcp__sentient-agi-reasoning__code-reasoning
 ---
 # Review Elixir PR
 
@@ -15,8 +14,8 @@ Follow the `Instructions` below to perform a comprehensive code review of an Eli
 
 ## Variables
 
-branch_name: $1 (required - the git branch to review)
-pr_number: $2 (optional - the GitHub PR number for additional context)
+branch_name: $0 (required - the git branch to review)
+pr_number: $1 (optional - the GitHub PR number for additional context)
 
 ## Instructions
 
@@ -25,17 +24,15 @@ pr_number: $2 (optional - the GitHub PR number for additional context)
    - If `pr_number` is provided, fetch PR details using `gh pr view <pr_number>`
    - Run `git diff origin/main...HEAD` to see all changes in the branch
    - Run `git log origin/main..HEAD --oneline` to see commit history
-   - **CRITICAL**: Read the actual changed files to get exact line numbers and code context
+   - Read the changed files themselves, not just the diff, to get exact line numbers and context
 
-2. **Deep Code Analysis - REQUIRED**
-   - **You MUST read the actual source files** that were changed using the Read tool
-   - For EVERY issue found, you MUST provide:
+2. **Code Analysis**
+   - For every issue, provide:
      - Exact file path (e.g., `lib/my_app/services/email.ex`)
      - Exact line number(s) where the issue occurs
      - The actual problematic code snippet from the file
      - Detailed explanation of what's wrong and why
      - A concrete code example showing the fix
-   - Do NOT provide generic feedback without specific file locations and code examples
 
 3. **Invoke Elixir PR Reviewer Skill**
    - Use the `elixir-pr-reviewer` skill to perform a comprehensive code review
@@ -152,35 +149,9 @@ Questions the reviewer cannot answer from code alone. The author must address th
 - **minor**: Issues that should be addressed but don't block merging (minor code smell, missing typespecs)
 - **nitpick**: Style or preference issues (formatting, naming conventions, documentation)
 
-## Elixir-Specific Considerations
-
-- **Architecture**: UseCase `call/1` pattern, domain boundaries, facade access, no Helpers/Utils
-- **Assertive Code**: No defensive nil on preloaded assocs, no rescue-and-return-nil, crash loud over silent bug
-- **Security**: `additionalProperties: false`, JWT claim stability, log redaction, auth ordering
-- **Database**: Batch ops (`update_all`/`insert_all`), `Ecto.assoc/2`, soft delete filters
-- **Pattern Matching**: Proper use throughout, especially in function heads
-- **Error Handling**: `{:ok, result}` / `{:error, reason}` tuples, validation at correct layer
-- **Pipeline Operator**: Appropriate use of `|>`, no single-pipe chains
-- **Ecto**: N+1 prevention, preloads, efficient changesets, import collision avoidance
-- **Necessity**: Flag wrappers, premature abstractions, AI-generated comments, dead code
-
-## Critical Requirements
-
-- **MANDATORY**: Every issue MUST include exact file path and line number
-- **MANDATORY**: Every issue MUST include the actual problematic code snippet
-- **MANDATORY**: Every issue MUST include a concrete fix with code example
-- **MANDATORY**: Read the actual files to get real code, not just diffs
-- Do NOT provide vague or generic feedback
-- Do NOT skip line numbers or code examples
-- Focus on actionable, copy-paste ready suggestions
-- Consider the broader codebase context and existing patterns
-- Prioritize issues based on actual impact to users and maintainers
-- Be thorough, specific, and constructive in feedback
-- Consider Elixir community conventions and best practices
-
 ## Example Issue Format
 
-Good example (Ecto):
+Illustrative example (format only; judge each issue on its merits):
 
 ```markdown
 ### 🟠 MAJOR: N+1 Query Problem in get_users_with_posts
@@ -221,49 +192,3 @@ end
 ---
 ```
 
-Another good example (Phoenix):
-
-```markdown
-### 🟠 MAJOR: Business Logic in Controller
-**File:** `lib/my_app_web/controllers/user_controller.ex:23`
-**Category:** phoenix
-
-**Current Code:**
-```elixir
-def create(conn, %{"user" => user_params}) do
-  user = Repo.insert!(%User{email: user_params["email"], name: user_params["name"]})
-  render(conn, :show, user: user)
-end
-```
-
-**Problem:**
-Business logic in controller - direct Repo access and manual struct creation violates the Phoenix context pattern. There's no validation or error handling, and the controller is doing too much.
-
-**Impact:**
-Violates separation of concerns, makes testing difficult, bypasses validation completely, and has no error handling for invalid data or database errors. The application will crash on invalid input.
-
-**Suggested Fix:**
-```elixir
-def create(conn, %{"user" => user_params}) do
-  case Accounts.create_user(user_params) do
-    {:ok, user} ->
-      conn
-      |> put_status(:created)
-      |> render(:show, user: user)
-    {:error, changeset} ->
-      conn
-      |> put_status(:unprocessable_entity)
-      |> render(:error, changeset: changeset)
-  end
-end
-```
-
-**How to Fix:**
-1. Move Repo logic to the Accounts context module
-2. Create `Accounts.create_user/1` function with changeset validation
-3. Handle both success `{:ok, user}` and error `{:error, changeset}` cases with pattern matching
-4. Use proper HTTP status codes (201 for created, 422 for validation errors)
-5. Keep the controller thin - it should only handle HTTP concerns, not business logic
-
----
-```

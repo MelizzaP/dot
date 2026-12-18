@@ -1,19 +1,10 @@
 ---
 description: Execute Product Requirements Prompt
+context: fork
+agent: developer
 ---
 
 # Execute PRP
-
-## IMPORTANT: Use the Developer Subagent
-
-**You MUST use the Task tool to launch the developer subagent for this command:**
-```
-Task(
-  description="Execute PRP",
-  prompt="<include the full contents of this command and the PRP file>",
-  subagent_type="developer"
-)
-```
 
 Implement a feature using the PRP file.
 
@@ -28,12 +19,8 @@ Implement a feature using the PRP file.
    - Ensure you have all needed context to implement the PRP fully
    - Do more web searches and codebase exploration as needed
 
-2. **THINK**
-   - Think hard using @sentient-agi-reasoning before you execute the plan.
-   - Create a comprehensive plan addressing all requirements.
-   - Break down complex tasks into smaller, manageable steps using your todos tools.
-   - Use the TodoWrite tool to create and track your implementation plan.
-   - Identify implementation patterns from existing code to follow.
+2. **Plan**
+   - Identify implementation patterns from existing code to follow and track the work as you go.
 
 3. **Execute the plan**
    - Execute the PRP
@@ -50,13 +37,11 @@ Implement a feature using the PRP file.
    - Carefully check logs and command outputs for errors or unexpected behavior
    - Consider using `subagent_type="qa-engineer"` for thorough validation
 
-5. **CRITICAL: Bullshit Detector Review**
-
-   **MANDATORY BEFORE MARKING COMPLETE**
+5. **Bullshit-detector review** (required before completion)
 
    Submit your implementation for bullshit-detector review:
    ```
-   Task(
+   Agent(
      description="Review implementation",
      prompt="Review the implementation for bullshit, AI slop, and production readiness. Check all code, tests, and documentation. Reject if not production-ready.",
      subagent_type="bullshit-detector"
@@ -71,7 +56,7 @@ Implement a feature using the PRP file.
    - Production-ready code quality
    - No fabricated test results
 
-   **If rejected:** Fix ALL issues before proceeding
+   **If rejected:** fix every issue before proceeding
 
 6. **Complete**
    - Ensure all checklist items done
@@ -83,4 +68,3 @@ Implement a feature using the PRP file.
 7. **Reference the PRP**
    - You can always reference the PRP again if needed
 
-Note: If validation fails or bullshit-detector rejects, fix issues and retry. NO EXCUSES.

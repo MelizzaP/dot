@@ -20,18 +20,9 @@ Conceptually rewind the conversation to a previous point by creating a context r
 
 - **n** (required): Number of conceptual "steps" or checkpoints to go back
 
-## Important Limitations
+## What this does
 
-**This command cannot literally rewind Claude's conversation history.** What it does instead:
-
-1. Creates an automatic checkpoint of the current state (safety backup)
-2. Helps you identify what state you want to return to
-3. Provides context to help continue as if from that earlier point
-4. Can help revert file changes if git state was captured
-
-For true conversation branching, consider:
-- Starting a fresh session with context from a checkpoint
-- Using `/fork-session` before making experimental changes
+Claude Code's built-in /rewind restores conversation and file state from its own checkpoints; use that for an actual rewind. This skill is a git-and-notes bookmark: it (1) auto-checkpoints the current state, (2) lists saved checkpoints so you can pick the nth most recent, (3) loads that checkpoint's context, and (4) can check out its git SHA.
 
 ## Execution Steps
 
@@ -50,7 +41,7 @@ fi
 Show the user what checkpoints are available:
 
 ```bash
-${CLAUDE_PLUGIN_ROOT}/skills/checkpoint/scripts/checkpoint-manager.sh list
+$CLAUDE_CONFIG_DIR/skills/checkpoint/scripts/checkpoint-manager.sh list
 ```
 
 ### Step 3: Auto-checkpoint Current State
@@ -59,7 +50,7 @@ Before any rewind operation, save the current state:
 
 ```bash
 # Generate auto-checkpoint name based on current context
-${CLAUDE_PLUGIN_ROOT}/skills/checkpoint/scripts/checkpoint-manager.sh create \
+$CLAUDE_CONFIG_DIR/skills/checkpoint/scripts/checkpoint-manager.sh create \
     "pre-rewind-$(date +%H%M%S)" \
     "Auto-checkpoint before rewind operation" \
     "User initiated /rewind $n" \
@@ -81,7 +72,7 @@ If rewinding by "message count" (conceptual):
 Display what state the user would be "returning" to:
 
 ```bash
-${CLAUDE_PLUGIN_ROOT}/skills/checkpoint/scripts/checkpoint-manager.sh show <target-checkpoint>
+$CLAUDE_CONFIG_DIR/skills/checkpoint/scripts/checkpoint-manager.sh show <target-checkpoint>
 ```
 
 Include:
@@ -98,48 +89,6 @@ Present the user with choices:
 2. **Load context** - Read the checkpoint's context to inform future responses
 3. **Start fresh session** - Recommend starting a new claude session with the checkpoint context
 4. **Cancel** - Keep current state, checkpoint was already saved
-
-## Example Interaction
-
-**User:** `/rewind 2`
-
-**Claude:** I'll help you conceptually rewind to an earlier state.
-
-**Current State (auto-saved):**
-- Checkpoint: `pre-rewind-143022`
-- Git: `feature/auth` at `abc1234` (2 uncommitted files)
-
-**Available Checkpoints:**
-1. `added-validation` (15 min ago)
-2. `pre-database-update` (45 min ago) ← **Target**
-3. `initial-setup` (2 hours ago)
-
-**Target Checkpoint: `pre-database-update`**
-- Created: 2025-01-11 13:45:22
-- Git: `feature/auth` at `def5678`
-- Summary: Before applying database schema changes
-- Context: Working on user authentication flow
-
-**What would you like to do?**
-
-1. **Review the state** - I'll load this checkpoint's context and continue as if from that point
-2. **Revert git changes** - Run `git checkout def5678` to restore code state
-3. **Start fresh** - I recommend starting a new Claude session with this context
-4. **Cancel** - Stay at current state (your auto-checkpoint is saved)
-
----
-
-**User:** Let's review the state and continue from there
-
-**Claude:** Loading context from `pre-database-update` checkpoint...
-
-Based on the checkpoint, at that point we were:
-- Working in `/Users/dev/myproject`
-- On branch `feature/auth` at commit `def5678`
-- Focused on: "Working on user authentication flow"
-- Before: Database schema changes were applied
-
-I'll continue our work with this context in mind. What would you like to focus on?
 
 ## Git Reversion (Optional)
 

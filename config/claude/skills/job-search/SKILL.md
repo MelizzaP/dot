@@ -37,13 +37,13 @@ Abort with a clear message if any of these aren't met:
 2. `python3` is on PATH.
 3. The macOS Keychain item for email sending is provisioned (see Manual Setup below). Only check
    this before an actual (non-dry-run) send — don't block a dry run on it.
-4. `${CLAUDE_PLUGIN_ROOT}/skills/job-search/config/companies.json` exists and is a non-empty array.
+4. `$CLAUDE_CONFIG_DIR/skills/job-search/config/companies.json` exists and is a non-empty array.
 
 ## Pipeline
 
 1. **Read the resume** at `~/code/junk-drawer/resume-light.html`. Build a mental profile of
    current title, seniority, tech stack, and years of experience per skill area.
-2. **Load the watchlist**: `${CLAUDE_PLUGIN_ROOT}/skills/job-search/config/companies.json`.
+2. **Load the watchlist**: `$CLAUDE_CONFIG_DIR/skills/job-search/config/companies.json`.
 3. **Fetch each company's postings**: for each entry, use `WebFetch` on `careers_url` (or
    `Bash`/`curl` on `fetch_url` if it's set) and extract current Senior/Staff+ engineering
    openings. Several of these career pages are JS single-page apps that `WebFetch` can't render
@@ -70,7 +70,7 @@ Abort with a clear message if any of these aren't met:
    - Write the digest (see format below) to `~/.local/state/job-search/digest-<YYYY-MM-DD>.txt`.
    - If `--dry-run`: print the digest to chat and stop here.
    - Otherwise: run
-     `python3 ${CLAUDE_PLUGIN_ROOT}/skills/job-search/scripts/send-email.py --subject "Job Search: N new postings (<date>)" --body-file ~/.local/state/job-search/digest-<date>.txt`
+     `python3 "$CLAUDE_CONFIG_DIR/skills/job-search/scripts/send-email.py" --subject "Job Search: N new postings (<date>)" --body-file ~/.local/state/job-search/digest-<date>.txt`
    - On success (exit 0): merge the new postings into `seen.json` and write it back.
    - On failure (nonzero exit): surface the script's stderr to the user. Do **not** update
      `seen.json` — leave the postings undeduped so they're retried next run.
@@ -86,7 +86,7 @@ Abort with a clear message if any of these aren't met:
 
 ## Company watchlist
 
-Lives at `${CLAUDE_PLUGIN_ROOT}/skills/job-search/config/companies.json`, a flat JSON array:
+Lives at `$CLAUDE_CONFIG_DIR/skills/job-search/config/companies.json`, a flat JSON array:
 
 ```json
 { "name": "Sierra", "careers_url": "https://...", "fetch_url": null, "notes": "" }

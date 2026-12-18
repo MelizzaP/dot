@@ -480,7 +480,7 @@ end
 1. **Fat controllers**: Move logic to contexts
 2. **Context bypassing**: Always go through context APIs
 3. **Direct Repo calls in controllers**: Use contexts
-4. **No error handling**: Always handle {:ok, _} and {:error, _}
+4. **No error handling**: handle `{:error, _}` where the caller can meaningfully recover; where failure is a programming error, assert with `{:ok, _} = ...` and let it crash (see assertive_elixir.md)
 5. **Global assigns**: Minimize assigns in layouts
 6. **Inline HTML in controllers**: Use templates and views
 7. **Shared database connections**: Each test should be isolated

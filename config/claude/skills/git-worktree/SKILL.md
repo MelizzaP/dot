@@ -11,14 +11,14 @@ user-invocable: true
 
 # Git Worktree Manager
 
-## Commands
+## Operations
 
-| Command | Description |
-|---------|-------------|
-| `/worktree-add [branch]` | Create worktree (creates branch if needed) |
-| `/worktree-list` | Show all worktrees |
-| `/worktree-remove [name]` | Remove a worktree |
-| `/worktree-switch [name]` | Get path to switch to worktree |
+| Operation | Description |
+|-----------|-------------|
+| `add [branch]` | Create worktree (creates branch if needed) |
+| `list` | Show all worktrees |
+| `remove [name]` | Remove a worktree |
+| `switch [name]` | Get path to switch to worktree |
 
 ## Pre-flight
 
@@ -34,7 +34,7 @@ Path: `../<repo-name>-worktrees/<sanitized-branch>/`
 
 Sanitize branch: Replace `/` with `-`, strip special chars.
 
-## /worktree-add [branch]
+## add [branch]
 
 ```bash
 # 1. Get paths
@@ -59,7 +59,7 @@ fi
 
 Report: path created, `cd` command to switch.
 
-## /worktree-list
+## list
 
 ```bash
 git worktree list
@@ -67,7 +67,7 @@ git worktree list
 
 Format output as table: path, branch, commit.
 
-## /worktree-remove [name]
+## remove [name]
 
 ```bash
 # Find worktree by branch or directory name
@@ -81,7 +81,7 @@ git worktree remove "$WORKTREE_PATH"
 git worktree prune
 ```
 
-## /worktree-switch [name]
+## switch [name]
 
 Find worktree path and display:
 ```

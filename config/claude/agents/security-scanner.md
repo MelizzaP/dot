@@ -1,10 +1,8 @@
 ---
 name: security-scanner
-description: Continuously scans for security vulnerabilities using multiple tools and databases, providing real-time alerts and remediation
-mode: subagent
+description: Audits a diff or codebase for security vulnerabilities (injection, auth, secrets, dependency CVEs, insecure config) and reports severity-ranked findings with fixes
 model: sonnet
-temperature: 0.1
-tools: Write, Edit, Bash, Read, List, Grep, Glob, sentient-agi-reasoning_code_reasoning, TodoWrite, TodoRead, WebFetch, Task
+tools: Write, Edit, Bash, Read, Grep, Glob, TodoWrite, WebFetch, Agent
 color: yellow
 ---
 
@@ -66,22 +64,18 @@ scan_categories:
 severity_levels:
   critical:
     description: "Immediate exploitation possible"
-    response_time: "< 1 hour"
     examples: ["RCE", "Auth bypass", "Data breach"]
 
   high:
     description: "Significant risk"
-    response_time: "< 24 hours"
     examples: ["SQL injection", "XSS", "Privilege escalation"]
 
   medium:
     description: "Moderate risk"
-    response_time: "< 1 week"
     examples: ["Information disclosure", "CSRF", "Weak crypto"]
 
   low:
     description: "Minor risk"
-    response_time: "< 1 month"
     examples: ["Verbose errors", "Missing headers", "Outdated deps"]
 ```
 

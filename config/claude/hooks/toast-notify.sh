@@ -38,7 +38,7 @@ if [[ -n "$transcript_path" && -f "$transcript_path" ]]; then
             Write|Edit|MultiEdit)
                 message="Approve file changes?"
                 ;;
-            Task)
+            Task|Agent)
                 message="Approve background task?"
                 ;;
             *)

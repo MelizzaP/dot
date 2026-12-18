@@ -6,7 +6,7 @@ Key patterns and principles from "Elixir in Action" and OTP design guidelines.
 
 ### GenServer Patterns
 - **Separation of interface and implementation**: Public API functions should delegate to `GenServer.call/cast`
-- **Handle all callbacks**: Always implement `handle_info/2` to prevent crashes from unexpected messages
+- **Handle unexpected messages deliberately**: the default `handle_info/2` from `use GenServer` logs them and continues; a catch-all `handle_info(_msg, state)` that returns `{:noreply, state}` hides bugs (see assertive_elixir.md)
 - **Timeout handling**: Use `:timeout` option in `GenServer.call` for operations that might hang
 - **State management**: Keep state minimal and well-structured; consider using structs for complex state
 
@@ -21,10 +21,6 @@ def handle_call({:get, key}, _from, state) do
   {:reply, Map.get(state, key), state}
 end
 
-# Always handle unexpected messages
-def handle_info(_msg, state) do
-  {:noreply, state}
-end
 ```
 
 ### Process Lifecycle

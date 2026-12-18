@@ -59,7 +59,7 @@ your-project/
 - **Checkpoint metadata**: Name, ID, auto-generated flag
 
 ### NOT Captured (Limitations)
-- **Conversation history**: Messages are stored server-side at Anthropic
+- **Conversation history**: not captured here; Claude Code's built-in /rewind and /resume handle conversation rollback and resumption
 - **Claude's context window**: Internal state cannot be serialized
 - **MCP server states**: External tool states are not captured
 - **Runtime variables**: Any ephemeral state in the session

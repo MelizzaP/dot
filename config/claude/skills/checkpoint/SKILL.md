@@ -34,7 +34,7 @@ Save the current conversation state with context for later restoration or refere
 - Summary of recent work focus
 
 ### Limitations (Cannot Capture)
-- Actual conversation message history (server-side)
+- Conversation history (Claude Code's built-in /rewind and /resume cover that; this skill records git and working-context state only)
 - Claude's internal context window
 - Any ephemeral runtime state
 - MCP server states
@@ -69,7 +69,7 @@ Generate a name following these patterns:
 Run the checkpoint manager script:
 
 ```bash
-${CLAUDE_PLUGIN_ROOT}/skills/checkpoint/scripts/checkpoint-manager.sh create \
+$CLAUDE_CONFIG_DIR/skills/checkpoint/scripts/checkpoint-manager.sh create \
     "<checkpoint-name>" \
     "<summary-of-recent-work>" \
     "<context-notes>" \
@@ -112,47 +112,6 @@ Report back:
     ├── context.json             # Working dir, git info, notes
     └── state.json               # Reserved for future state capture
 ```
-
-## Example Interaction
-
-**User:** `/checkpoint`
-
-**Claude:** I'll create a checkpoint of the current session state.
-
-Based on our recent work (implementing user authentication, modifying `src/auth/login.ts` and `src/middleware/session.ts`), I'll name this checkpoint `added-session-auth`.
-
-*Creates checkpoint...*
-
-**Checkpoint created successfully:**
-- **Name:** `added-session-auth`
-- **ID:** `ckpt-20250111-143022-a1b2`
-- **Git state:** Branch `feature/auth` at commit `abc1234` (3 uncommitted files)
-- **Working directory:** `/Users/dev/myproject`
-
-To view all checkpoints: `/checkpoints`
-To restore this checkpoint: `/restore added-session-auth`
-
----
-
-**User:** `/checkpoint pre-refactor-cleanup`
-
-**Claude:** Creating checkpoint with name `pre-refactor-cleanup`...
-
-*Creates checkpoint...*
-
-**Checkpoint created successfully:**
-- **Name:** `pre-refactor-cleanup`
-- **ID:** `ckpt-20250111-143522-c3d4`
-
-## Best Practices
-
-1. **Create checkpoints before risky operations** - refactoring, migrations, major changes
-2. **Use descriptive names** when manually naming checkpoints
-3. **Include context** about why you're checkpointing when asked
-4. **Regular checkpoints** during long sessions help track progress
-5. **Clean up old checkpoints** periodically with the manager script
-
-## Error Handling
 
 - If `.claude/` directory doesn't exist, create it
 - If checkpoint name already exists, append a unique number

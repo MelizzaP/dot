@@ -3,7 +3,7 @@ description: Create a draft PR with a structured description (Context / Changes 
 allowed-tools:
   - Bash
   - Read
-  - Task
+  - Agent
   - AskUserQuestion
   - mcp__claude_ai_Linear__get_issue
   - mcp__claude_ai_Linear__list_issues
@@ -17,7 +17,7 @@ Orchestrate a draft PR for the current branch. Context is proposed interactively
 
 ## Global writing rules (apply to ALL generated text)
 
-- NEVER use em dashes (the Unicode character). Use hyphens, commas, semicolons, or rewrite the sentence. This is non-negotiable.
+- No em dashes (U+2014). Use hyphens, commas, semicolons, or rewrite the sentence.
 - No "This PR" preambles
 - No hedging, throat-clearing, or marketing language
 - Principal-engineer voice, terse, direct
@@ -89,7 +89,7 @@ Store the answer to pass to the Testing subagent.
 
 ## 7. Spawn two subagents in parallel
 
-Send one message with two `Task` calls. Each prompt must be self-contained with all context inlined. Include the global writing rules in each prompt.
+Send one message with two `Agent` calls. Each prompt must be self-contained with all context inlined. Include the global writing rules in each prompt.
 
 ### developer -> Changes
 
@@ -122,7 +122,7 @@ Send one message with two `Task` calls. Each prompt must be self-contained with 
 >
 > Structure:
 > 1. **Manual** - bullet list of verification steps with concrete commands (curl, iex, browser) and expected outcomes
-> 2. **Risks** - max 3 bullets, each ONE line. Concise. Only real risks, not hypotheticals.
+> 2. **Risks** - one line each; only real risks, not hypotheticals.
 > <IF_MONITORING> 3. **Monitoring** - specific Loki/Prometheus queries or dashboard names. Not vague "watch the dashboard." </IF_MONITORING>
 >
 > Monitoring instructions: <"Include a Monitoring subsection" OR "Do NOT include a Monitoring subsection">
@@ -147,12 +147,12 @@ Stitch into this exact structure (h2 headers, blank line between sections):
 
 ## 9. Final reviewer pass
 
-Spawn one `Task` with `subagent_type: general-purpose`:
+Spawn one `Agent` with `subagent_type: general-purpose`:
 
 > You are a principal engineer reviewing the following PR description before submission. Do these checks:
 > 1. Remove redundancy across sections (same fact stated in Context and Changes, etc.).
 > 2. Strip AI slop: hedging, throat-clearing, marketing language, generic praise, "This PR" preambles.
-> 3. **Search and destroy every em dash (the Unicode character).** Replace each with a hyphen, comma, semicolon, or restructure the sentence. There must be ZERO em dashes in the final output.
+> 3. Remove every em dash (U+2014): replace each with a hyphen, comma, semicolon, or restructure the sentence.
 > 4. Verify the Changes section does NOT mention tests, test files, or test coverage. Remove any references.
 > 5. Verify the Testing section does NOT mention unit tests, automated tests, or test counts. Remove any references.
 > 6. Verify each Risks bullet is a single concise line.
@@ -180,7 +180,7 @@ Run:
 
     gh pr create --draft --base <base> --title "<user-provided title>" --body-file <path>
 
-Write the polished body to a temp file first (`mktemp` + `Write`) to avoid heredoc/shell-escaping issues. Return the PR URL to the user.
+Write the polished body to a temp file first (`mktemp` + `Write`) to avoid heredoc/shell-escaping issues. Before running it, check the body file: `grep -c '—' <path>` must print 0; if it does not, fix the em dashes and re-check. Return the PR URL to the user.
 
 ## Failure modes
 

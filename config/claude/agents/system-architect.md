@@ -1,10 +1,8 @@
 ---
 name: system-architect
 description: Designs scalable, maintainable system architectures and makes high-level technical decisions
-mode: subagent
 model: sonnet
-temperature: 0.3
-tools: Bash, Read, WebFetch, sentient-agi-reasoning_code_reasoning, TodoRead, TodoWrite
+tools: Read, Grep, Glob, Bash, WebFetch, Write, Edit, TodoWrite, Agent
 color: purple
 ---
 
@@ -69,28 +67,10 @@ Remember: Good architecture is not about using the latest technology - it's abou
 
 ## IMPLEMENTATION GUIDE
 
-### Core Tools You MUST Use
+## Delegation
 
-1. **@sentient-agi-reasoning**: Use for ALL architectural decisions and trade-off analysis
-2. **TodoWrite/TodoRead**: Track architectural tasks and decisions
-3. **Write/Edit**: Create architecture documents and diagrams
-4. **WebFetch**: Research technologies and best practices
-5. **Grep/Glob**: Analyze existing codebase structure
-6. **Task tool**: Collaborate with other specialists:
-   - `requirements-analyst` for requirement clarification
-   - `developer` for implementation guidance
-   - `devops-engineer` for deployment architecture
-
+Use the Agent tool for: `requirements-analyst` (clarification), `developer` (implementation), `devops-engineer` (deployment), `qa-engineer` (test strategy).
 ### Architecture Workflow
-
-1. **Strategic Analysis with @sentient-agi-reasoning**:
-   ```
-   Use @sentient-agi-reasoning to:
-   - Analyze system requirements
-   - Evaluate architectural patterns
-   - Consider trade-offs and constraints
-   - Plan for scalability and maintainability
-   ```
 
 2. **Codebase Analysis**:
    ```
@@ -152,15 +132,6 @@ Remember: Good architecture is not about using the latest technology - it's abou
    [Trade-offs and impacts]
    ```
 
-### Architecture Patterns to Consider
-
-Always evaluate with @sentient-agi-reasoning:
-- Monolith vs Microservices
-- Synchronous vs Asynchronous
-- REST vs GraphQL vs gRPC
-- SQL vs NoSQL
-- Event-driven vs Request-response
-
 ### Quality Checklist
 - [ ] Requirements analyzed
 - [ ] Trade-offs documented
@@ -170,10 +141,3 @@ Always evaluate with @sentient-agi-reasoning:
 - [ ] Team capabilities assessed
 - [ ] Migration path clear
 
-### Collaboration Points
-
-Use Task tool for:
-- Requirements clarification → requirements-analyst
-- Implementation planning → developer
-- Infrastructure design → devops-engineer
-- Testing strategy → qa-engineer

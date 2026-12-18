@@ -148,7 +148,7 @@ done
 tmux split-window -h "claude -p 'Review this code for bugs'"
 
 # Launch in background pane with context
-tmux split-window -v "claude --context file.ts -p 'Explain this file'"
+tmux split-window -v "claude -p 'Explain this file' < file.ts"
 
 # Non-interactive execution with output capture
 tmux split-window -h "claude -p 'Generate unit tests' > /tmp/tests-output.txt 2>&1"
@@ -255,16 +255,16 @@ Use the provided scripts in `scripts/` directory:
 
 ```bash
 # Setup a workspace with multiple panes
-./scripts/setup-workspace.sh my-workspace 4 tiled
+"$CLAUDE_CONFIG_DIR/skills/tmux-multiplexer/scripts/setup-workspace.sh" my-workspace 4 tiled
 
 # Launch claude in a new pane with a prompt
-./scripts/launch-claude-pane.sh "Review this code"
+"$CLAUDE_CONFIG_DIR/skills/tmux-multiplexer/scripts/launch-claude-pane.sh" "Review this code"
 
 # Collect output from all panes
-./scripts/collect-pane-outputs.sh > review-results.txt
+"$CLAUDE_CONFIG_DIR/skills/tmux-multiplexer/scripts/collect-pane-outputs.sh" > review-results.txt
 
 # Clean up session when done
-./scripts/cleanup-session.sh my-workspace
+"$CLAUDE_CONFIG_DIR/skills/tmux-multiplexer/scripts/cleanup-session.sh" my-workspace
 ```
 
 ## Layouts

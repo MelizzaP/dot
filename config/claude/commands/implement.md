@@ -6,10 +6,9 @@ allowed-tools:
   - Write
   - Edit
   - Bash
-  - Task
+  - Agent
   - TodoWrite
   - AskUserQuestion
-  - mcp__sentient-agi-reasoning__code-reasoning
 ---
 
 # Implement Task from Spec
@@ -80,13 +79,6 @@ Use TodoWrite to create a checklist based on:
 - Create files in the locations specified
 - Match the data structures and API contracts defined
 
-**Implementation order:**
-1. Data/Schema changes first (migrations, types, models)
-2. Core business logic
-3. API/Interface layer
-4. Integration points
-5. Tests
-
 **Best practices:**
 - Make small, incremental changes
 - Keep changes focused on this single task
@@ -109,7 +101,7 @@ Use TodoWrite to create a checklist based on:
 ```bash
 # Run the full test suite or relevant subset
 mix test                           # Elixir
-pytest                             # Python
+uv run pytest                      # Python
 npm test                           # JavaScript/TypeScript
 ```
 
@@ -135,7 +127,7 @@ Go through the acceptance criteria one by one and verify:
 ```bash
 mix credo                          # Elixir
 mix dialyzer                       # Elixir type checking
-pylint / mypy                      # Python
+uv run ruff check && uv run basedpyright   # Python
 eslint / tsc                       # TypeScript
 ```
 

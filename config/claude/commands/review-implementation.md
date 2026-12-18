@@ -4,10 +4,9 @@ allowed-tools:
   - Glob
   - Grep
   - Bash
-  - Task
+  - Agent
   - TodoWrite
   - AskUserQuestion
-  - mcp__sentient-agi-reasoning__code-reasoning
 ---
 
 # Review Implementation Against Spec
@@ -116,27 +115,7 @@ For each major implementation area:
 
 ### Phase 5: Quality Review
 
-**Readability assessment:**
-- Are function/variable names clear and descriptive?
-- Is the code structure logical and easy to follow?
-- Would another engineer understand the intent without excessive comments?
-- Is the abstraction level appropriate (not too high, not too low)?
-- Are complex operations broken into understandable steps?
-
-**Maintainability assessment:**
-- Are there clear boundaries between components?
-- Is coupling minimized?
-- Are there hidden side effects?
-- Would modifying this code be straightforward?
-- Is the code DRY without being over-abstracted?
-
-**Staff-level quality check:**
-- Are edge cases handled appropriately?
-- Is there defensive coding where needed (but not over-engineered)?
-- Are error messages helpful for debugging?
-- Is performance considered where it matters?
-- Are security implications addressed?
-- Does the code show thoughtful design decisions?
+Judge readability, maintainability, and staff-level quality as a reviewer would, with two emphases the spec cannot capture: the code should follow the surrounding codebase's conventions rather than introduce its own, and abstractions should be no heavier than the problem needs. Call out hidden side effects, unhelpful error messages, and unaddressed security or performance implications where they matter.
 
 ### Phase 6: Run Verification (if applicable)
 

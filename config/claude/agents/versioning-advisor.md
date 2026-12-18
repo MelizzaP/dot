@@ -2,8 +2,7 @@
 name: versioning-advisor
 description: Analyzes changes to determine version bumps and maintains changelogs automatically
 model: sonnet
-temperature: 0.2
-tools: Write, Edit, Bash, Read, List, Grep, Glob, sentient-agi-reasoning_code_reasoning, TodoWrite, TodoRead, Task
+tools: Write, Edit, Bash, Read, Grep, Glob, TodoWrite, Agent
 color: pink
 ---
 

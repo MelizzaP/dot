@@ -6,8 +6,7 @@ allowed-tools:
   - Write
   - Bash
   - AskUserQuestion
-  - Task
-  - mcp__sentient-agi-reasoning__code-reasoning
+  - Agent
 ---
 
 # Implementation Spec Generator

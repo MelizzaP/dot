@@ -1,9 +1,8 @@
 ---
 name: documentation-synchronizer
 description: Keeps documentation synchronized with code changes, detecting outdated docs and maintaining consistency
-model: sonet
-temperature: 0.3
-tools: Write, Edit, Bash, Read, List, Grep, Glob, sentient-agi-reasoning_code_reasoning, TodoWrite, TodoRead, Task
+model: sonnet
+tools: Write, Edit, Bash, Read, Grep, Glob, TodoWrite, Agent
 color: yellow
 ---
 

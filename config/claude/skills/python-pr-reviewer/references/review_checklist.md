@@ -4,8 +4,8 @@ This comprehensive checklist covers all aspects of reviewing Python pull request
 
 ## Severity Levels
 
-- **CRITICAL**: Must be fixed before merge (security issues, broken functionality, data loss risks)
-- **HIGH**: Should be fixed before merge (major code quality issues, missing tests, significant maintainability problems)
+- **CRITICAL**: Must be fixed before merge (security issues, broken functionality, data loss risks, missing tests for a feature or fix)
+- **HIGH**: Should be fixed before merge (major code quality issues, significant maintainability problems)
 - **MEDIUM**: Should be addressed (code style issues, minor maintainability concerns, opportunities for improvement)
 - **LOW**: Nice to have (suggestions, optimizations, style preferences)
 
@@ -167,7 +167,7 @@ except json.JSONDecodeError as e:
 - [ ] Are edge cases tested?
 
 **RED FLAGS:**
-- ❌ Direct dictionary access without checking (`data["key"]`)
+- ❌ Direct key access on untrusted or external data without prior validation (e.g. `request.json["key"]`)
 - ❌ List access without bounds checking
 - ❌ Assuming external data is well-formed
 - ❌ No validation of user inputs
@@ -217,8 +217,7 @@ async def fetch_all(ids: list[int]) -> list[Data]:
 - [ ] Are error paths tested?
 - [ ] Are tests added for all public APIs?
 
-**CRITICAL REQUIREMENT:**
-Every new feature or bug fix MUST include tests that prove it works.
+Every new feature or bug fix needs tests that prove it works (severity CRITICAL).
 
 ### Test Quality
 - [ ] Do tests have clear names describing what they test?

@@ -1,5 +1,4 @@
 ---
-agent: requirements-analyst
 allowed-tools: Bash, Read
 description: Load context for a new agent session by analyzing codebase structure and README
 ---
@@ -14,9 +13,5 @@ This command loads essential context for a new agent session by examining the co
 - Provide a concise overview of the project based on the gathered context
 
 ## Context
-- Codebase structure git accessible: !`git ls-files`
-- Codebase structure all: !`eza . --tree`
+- Codebase structure: !`git ls-files`
 - Project README: @README.md
-- Documentation: 
-  - @ai_docs/cc_hooks_docs.md
-  - @ai_docs/uv-single-file-scripts.md

@@ -163,6 +163,7 @@ def verify_password(password: str, hashed: bytes) -> bool:
 
 # ✅ Good: Use argon2 (newer standard)
 from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError
 
 ph = PasswordHasher()
 
@@ -173,7 +174,7 @@ def verify_password(password: str, hashed: str) -> bool:
     try:
         ph.verify(hashed, password)
         return True
-    except:
+    except VerifyMismatchError:
         return False
 ```
 

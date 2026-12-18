@@ -159,7 +159,7 @@ nvr -c "lua vim.lsp.buf.format()"
 
 # Diagnostics
 nvr -c "lua vim.diagnostic.open_float()"
-nvr -c "lua vim.diagnostic.goto_next()"
+nvr -c "lua vim.diagnostic.jump({count = 1, float = true})"
 ```
 
 ## Complex Operations with pynvim
@@ -167,7 +167,7 @@ nvr -c "lua vim.diagnostic.goto_next()"
 For multi-step operations, use the helper script or inline Python:
 
 ```bash
-python3 neovim-controller/scripts/nvim_helper.py --socket /tmp/nvim --action open --file main.py --line 42
+python3 "$CLAUDE_CONFIG_DIR/skills/neovim-controller/scripts/nvim_helper.py" --socket /tmp/nvim --action open --file main.py --line 42
 ```
 
 Or inline for custom operations:

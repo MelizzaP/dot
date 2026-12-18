@@ -138,16 +138,16 @@ nvr -c "lua vim.diagnostic.setqflist()"
 
 ```bash
 # Next diagnostic
-nvr -c "lua vim.diagnostic.goto_next()"
+nvr -c "lua vim.diagnostic.jump({count = 1, float = true})"
 
 # Previous diagnostic
-nvr -c "lua vim.diagnostic.goto_prev()"
+nvr -c "lua vim.diagnostic.jump({count = -1, float = true})"
 
 # Next error only
-nvr -c "lua vim.diagnostic.goto_next({severity = vim.diagnostic.severity.ERROR})"
+nvr -c "lua vim.diagnostic.jump({count = 1, severity = vim.diagnostic.severity.ERROR})"
 
 # Previous warning or error
-nvr -c "lua vim.diagnostic.goto_prev({severity = {min = vim.diagnostic.severity.WARN}})"
+nvr -c "lua vim.diagnostic.jump({count = -1, severity = {min = vim.diagnostic.severity.WARN}})"
 ```
 
 ### Query Diagnostics
@@ -201,25 +201,27 @@ nvr -c "lua vim.lsp.buf.outgoing_calls()"
 ### Restart LSP
 
 ```bash
-nvr -c "LspRestart"
+nvr -c "lua vim.lsp.stop_client(vim.lsp.get_clients({bufnr=0}), true)" -c "edit"
 ```
 
 ### Stop LSP
 
 ```bash
-nvr -c "LspStop"
+nvr -c "lua vim.lsp.stop_client(vim.lsp.get_clients())"
 ```
 
 ### Start LSP
 
 ```bash
-nvr -c "LspStart"
+nvr -c "edit"   # re-fires the FileType autocmd that attaches the server
 ```
 
 ### LSP Info
 
 ```bash
-nvr -c "LspInfo"
+nvr -c "checkhealth vim.lsp"
+# Scriptable client list:
+nvr --remote-expr "luaeval('vim.tbl_map(function(c) return c.name end, vim.lsp.get_clients())')"
 ```
 
 ## Codelens

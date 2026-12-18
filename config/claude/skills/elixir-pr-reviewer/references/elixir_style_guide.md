@@ -90,6 +90,6 @@ assert actual_function(1) == true
 - Name the primary type for a module `t`
 - Position specifications immediately before function definitions, after `@doc`
 
-## Code Formatter Integration
+## Code Formatter
 
-Elixir v1.6 introduced an automatic code formatter via `mix format`. Use this formatter for all projects, as it automatically enforces most formatting rules.
+Run `mix format` on every project; it enforces most of the formatting rules above, so review for what it cannot catch.

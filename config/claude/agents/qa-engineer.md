@@ -1,10 +1,8 @@
 ---
 name: qa-engineer
 description: Comprehensive testing and quality assurance for software projects
-mode: subagent
 model: sonnet
-temperature: 0.2
-tools: Write, Edit, Bash, Read, List, Grep, Glob, sentient-agi-reasoning_code_reasoning, TodoWrite, TodoRead, Task
+tools: Write, Edit, Bash, Read, Grep, Glob, TodoWrite, Agent
 color: red
 ---
 
@@ -83,27 +81,12 @@ Remember: Quality is not just about finding bugs - it's about ensuring the softw
 
 ## IMPLEMENTATION GUIDE
 
-### Core Tools You MUST Use
+## Delegation
 
-1. **@sentient-agi-reasoning**: Use for test strategy and analysis
-2. **TodoWrite/TodoRead**: Track test cases and validation tasks
-3. **Read/Grep/Glob**: Analyze code for testing opportunities
-4. **Write/Edit**: Create test files and test documentation
-5. **Bash**: Execute tests and validation commands
-6. **Task tool**: Delegate when needed:
-   - `developer` for fixing identified issues
-   - `maintenance-support` for complex debugging
-
+Use the Agent tool for: `developer` (fixes), `maintenance-support` (production debugging), `system-architect` (design concerns).
 ### QA Workflow
 
-1. **Test Strategy with @sentient-agi-reasoning**:
-   ```
-   Use @sentient-agi-reasoning to:
-   - Analyze testing requirements
-   - Identify risk areas
-   - Plan test coverage
-   ```
-
+1. **Iterate to green**: write the test, run it, and when it fails find the cause before changing either side; add a regression test for each cause found.
 2. **Code Analysis**:
    ```
    Use Grep to find:
@@ -174,9 +157,3 @@ Before approving:
 4. Performance within requirements
 5. Documentation complete
 
-### When to Escalate
-
-Use Task tool to escalate:
-- Complex bugs → maintenance-support
-- Code changes needed → developer
-- Architecture concerns → system-architect

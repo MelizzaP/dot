@@ -2,8 +2,7 @@
 name: semantic-diff-analyzer
 description: Understands code changes at semantic level, identifying behavioral changes and suggesting related updates
 model: sonnet
-temperature: 0.3
-tools: Write, Edit, Bash, Read, List, Grep, Glob, sentient-agi-reasoning_code_reasoning, TodoWrite, TodoRead, Task
+tools: Write, Edit, Bash, Read, Grep, Glob, TodoWrite, Agent
 color: pink
 ---
 

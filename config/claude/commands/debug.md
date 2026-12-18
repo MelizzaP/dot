@@ -6,10 +6,10 @@ allowed-tools:
   - Write
   - Bash
   - AskUserQuestion
-  - Task
+  - Agent
   - WebFetch
-  - mcp__linear__*
-  - mcp__sentient-agi-reasoning__code-reasoning
+  - mcp__claude_ai_Linear__get_issue
+  - mcp__claude_ai_Linear__list_issues
 ---
 
 # Bug Finder & Debugger
@@ -27,28 +27,14 @@ $ARGUMENTS
 First, determine what type of input was provided:
 
 - **Linear ticket reference** (e.g., `ENG-1234`, `AI-1234`, or a Linear URL like `https://linear.app/*/issue/ENG-1234`):
-  - Use the WebFetch tool or appropriate MCP tool to fetch the ticket details
+  - Fetch the ticket with the Linear MCP tool
   - Extract: title, description, reproduction steps, expected behavior, actual behavior, and any attached context
   - If the ticket lacks sufficient detail, note what's missing
 
 - **Plain text bug description**:
   - Parse the description directly
 
-### Step 2: Set Up Task Tracking
-
-Use the TodoWrite tool to create a todo list with these phases:
-1. Understand the bug
-2. Locate relevant code paths
-3. Investigate root cause
-4. Form hypotheses
-5. Verify hypotheses
-6. Implement fix
-7. Validate fix with tests
-8. Document the fix
-
-Update todo status as you progress through each phase.
-
-### Step 3: Understand
+### Step 2: Understand
 
 Summarize:
 - **What should happen** (expected behavior)
@@ -58,16 +44,16 @@ Summarize:
 
 If the bug description is ambiguous or lacks reproduction steps, use AskUserQuestion to clarify before proceeding.
 
-### Step 4: Reproduce (Locate Code)
+### Step 3: Reproduce (Locate Code)
 
 Search the codebase to identify:
 - Entry points related to the bug (controllers, handlers, UI components)
 - Data flow through the affected feature
 - Related modules, services, or functions
 
-Use Glob, Grep, and Read tools to explore. For broad exploration, use the Task tool with subagent_type=Explore.
+Use Glob, Grep, and Read tools to explore. For broad exploration, use the Agent tool with subagent_type=Explore.
 
-### Step 5: Investigate
+### Step 4: Investigate
 
 Deep dive into the relevant code:
 - Read the identified files thoroughly
@@ -76,7 +62,7 @@ Deep dive into the relevant code:
 - Check for error handling, edge cases, and boundary conditions
 - Review any relevant tests to understand expected behavior
 
-### Step 6: Hypothesize
+### Step 5: Hypothesize
 
 Form 2-3 theories about the root cause, ranked by likelihood:
 
@@ -93,7 +79,7 @@ Hypothesis 3 (Least Likely): [Description]
 ...
 ```
 
-### Step 7: Verify
+### Step 6: Verify
 
 For each hypothesis, starting with the most likely:
 - Trace through the code path step by step
@@ -101,7 +87,7 @@ For each hypothesis, starting with the most likely:
 - Confirm or eliminate each hypothesis
 - Stop when you find the definitive root cause
 
-### Step 8: Fix
+### Step 7: Fix
 
 Implement the fix with these principles:
 - **Minimal change**: Fix only what's broken, don't refactor surrounding code
@@ -111,14 +97,14 @@ Implement the fix with these principles:
 
 Use the Edit tool to make changes. Explain what each change does and why.
 
-### Step 9: Validate
+### Step 8: Validate
 
 - Run existing tests related to the affected code
 - If tests fail, fix them (if the test was wrong) or reconsider the fix
 - Add new test coverage for the bug scenario if not already covered
 - Run the build to ensure no compilation/type errors
 
-### Step 10: Document
+### Step 9: Document
 
 Provide a summary:
 
@@ -139,8 +125,5 @@ Provide a summary:
 
 ## Important Notes
 
-- Always read code before proposing changes
-- Ask questions if anything is unclear rather than guessing
-- Prefer simple, obvious fixes over clever ones
 - If you discover the bug is actually a feature request or larger issue, surface this to the user
 - If multiple bugs are intertwined, focus on the originally reported one first

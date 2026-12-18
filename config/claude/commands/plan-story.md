@@ -7,14 +7,14 @@ allowed-tools:
   - Grep
   - Write
   - Edit
-  - Task
+  - Agent
+  - Skill
   - AskUserQuestion
   - TodoWrite
   - mcp__claude_ai_Linear__get_issue
   - mcp__claude_ai_Linear__list_issues
   - mcp__claude_ai_Slack__slack_search_public_and_private
   - mcp__claude_ai_Slack__slack_search_public
-  - mcp__sentient-agi-reasoning__code-reasoning
 ---
 
 # Plan Story
@@ -54,7 +54,7 @@ These apply to ALL generated text throughout this command:
 2. If no story ID found, use `AskUserQuestion` to get one (or skip).
 3. Fetch the story via `mcp__claude_ai_Linear__get_issue` with the identifier. Capture title, description, status, labels, project. If Linear MCP is unauthorized, warn and continue with whatever the user provided.
 4. **Store the raw initial prompt text.** This exact text gets saved to Obsidian in Phase 5.
-5. Spawn an Explore subagent via `Task` to map the change surface area:
+5. Spawn an Explore subagent via `Agent` to map the change surface area:
    - Search for files/modules relevant to the story
    - Identify existing patterns and conventions
    - Note technical constraints
@@ -93,17 +93,16 @@ Write to `plans/<story-number>-plan.md`:
 
 ### Commit message rules
 
-Every commit message in the plan must follow this format exactly:
+Every commit message in the plan uses this shape:
 
 ```
 [STORY-NUMBER]: Short Description
 
-- Use bullet format
-- Keep descriptions concise
-- NEVER use em dashes, use a colon or comma instead
-- NEVER mention adding tests
-- If there are no tests, explain why
+- What changed, as bullets
+- Why, when it is not obvious
 ```
+
+Bullets are concise, use a colon or comma instead of an em dash, never mention adding tests, and explain why when a commit has none.
 
 ### Plan approval
 
@@ -135,7 +134,7 @@ For each commit in the approved plan, in order:
    - bullet 2"
    ```
 
-For complex commits, delegate to `Task(subagent_type="developer")` with the full commit spec and codebase context.
+For complex commits, delegate to `Agent(subagent_type="developer")` with the full commit spec and codebase context.
 
 **If tests fail after implementation:** attempt to fix (max 2 tries). If still failing, stop and use `AskUserQuestion` to discuss.
 
@@ -143,133 +142,7 @@ For complex commits, delegate to `Task(subagent_type="developer")` with the full
 
 ## Phase 4: Draft PR
 
-Follows the `/pr-description` command pattern. Execute these steps in order:
-
-### Pre-flight
-
-Run in parallel and bail on failure:
-- `git rev-parse --abbrev-ref HEAD` (abort if `main`/`master`)
-- `git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null` (if no upstream, `git push -u origin HEAD`)
-- `gh pr view --json number,url 2>/dev/null` (if PR exists, tell user to use `gh pr edit`)
-- Determine base branch: `main`, fall back to `master`
-
-### Push
-
-```bash
-git push -u origin HEAD
-```
-
-### Gather diff context
-
-In parallel:
-- `git diff <base>...HEAD -- ':!test'` and `git diff <base>...HEAD --stat -- ':!test'` (for Changes, excludes test files)
-- `git diff <base>...HEAD` full diff (for Testing)
-- `git log <base>..HEAD --pretty=format:'%h %s%n%b'` (commits with bodies)
-
-### Draft Context (no subagent)
-
-Write Context yourself: 2-3 tight sentences explaining the *why*. Use Linear story + user prompt + commit history. No code references, no file lists.
-
-### Ask about Monitoring
-
-`AskUserQuestion`:
-- "Yes, include monitoring"
-- "No monitoring needed"
-
-### Two parallel subagents
-
-Send one message with two `Task` calls. Include global writing rules in each prompt.
-
-**developer -> Changes:**
-
-> Write the "Changes" section of a PR description. High-level overview of what changed for a reviewer. Reference key functions/modules by name when helpful. Use backticks for code identifiers.
->
-> Rules:
-> - NEVER mention tests, test files, test coverage, or test counts
-> - NEVER use em dashes. Use hyphens, commas, or rewrite.
-> - No "This PR" preambles. No hedging or marketing language.
-> - Terse, principal-engineer voice.
->
-> Diff (test files excluded): <diff>
-> Stat (test files excluded): <stat>
-> Commits: <commits>
->
-> Return only the section body. No header, no fences.
-
-**qa-engineer -> Testing:**
-
-> Write the "Testing" section. Manual verification only.
->
-> Rules:
-> - NEVER mention unit tests, automated tests, test counts, or test coverage
-> - NEVER use em dashes. Use hyphens, commas, or rewrite.
-> - No prose paragraphs. Short bullets only.
-> - Each bullet: action a human takes + expected outcome (curl, iex, browser steps with expected HTTP status or output)
->
-> Structure:
-> 1. **Manual** - bullet list of verification steps with concrete commands and expected outcomes
-> 2. **Risks** - max 3 bullets, each ONE line
-> <IF_MONITORING> 3. **Monitoring** - specific Loki/Prometheus queries or dashboard names </IF_MONITORING>
->
-> Monitoring instructions: <"Include a Monitoring subsection" OR "Do NOT include a Monitoring subsection">
->
-> Diff: <full diff>
-> Linear story: <title + description>
->
-> Return only the section body. No header, no fences.
-
-### Assemble
-
-```markdown
-## Context
-<drafted context>
-
-## Changes
-<developer output>
-
-## Testing
-<qa-engineer output>
-```
-
-### Reviewer polish pass
-
-Spawn one `Task`:
-
-> Principal engineer reviewing this PR description before submission:
-> 1. Remove redundancy across sections.
-> 2. Strip AI slop: hedging, throat-clearing, marketing language, "This PR" preambles.
-> 3. Search and destroy every em dash. Replace with hyphen, comma, semicolon, or restructure.
-> 4. Verify Changes does NOT mention tests, test files, or test coverage.
-> 5. Verify Testing does NOT mention unit tests, automated tests, or test counts.
-> 6. Verify each Risks bullet is a single concise line.
-> 7. Verify each section answers its remit: Context = why; Changes = high-level overview; Testing = manual steps.
->
-> Edit only what's there. Keep all `##` headers. Return polished markdown only, no fences.
->
-> ---
-> <assembled draft>
-
-### Show draft to user
-
-Present the full PR body via `AskUserQuestion`:
-- "Looks good, create the PR"
-- "I want to make edits" (user provides revised body)
-
-### PR title
-
-`AskUserQuestion` suggesting a title from the Linear story title or most descriptive commit subject.
-
-### Create
-
-```bash
-# Write body to temp file to avoid shell escaping issues
-BODY_FILE=$(mktemp)
-# (write polished body to $BODY_FILE)
-gh pr create --draft --base <base> --title "<title>" --body-file "$BODY_FILE"
-rm "$BODY_FILE"
-```
-
-Capture the PR number and URL from output. Report the PR URL to the user. The PR stays in draft; marking it ready and labeling it is on you once review wraps up.
+Push the branch (`git push -u origin HEAD`), then run the `/pr-description` flow via the Skill tool (`pr-description`), passing the Linear story, the user's initial prompt, and the commit history so its Context proposal starts from them. It handles pre-flight checks, the Changes and Testing subagents, the reviewer pass, user approval, the title, and `gh pr create --draft`. Capture the PR URL it returns for Phase 5. The PR stays in draft; marking it ready and labeling it is on you once review wraps up.
 
 ## Phase 5: Obsidian Capture
 

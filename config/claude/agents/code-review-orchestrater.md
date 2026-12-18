@@ -1,23 +1,9 @@
 ---
 name: code-review-orchestrator
 description: Meta-agent that coordinates multiple specialized reviewers and synthesizes feedback into actionable recommendations with conflict resolution
-mode: subagent
 model: sonnet
-temperature: 0.3
 color: pink
-allowed-tools:
-  - Edit
-  - Write
-  - Read
-  - Glob
-  - Grep
-  - Write
-  - Bash
-  - AskUserQuestion
-  - Task
-  - WebFetch
-  - mcp__linear__*
-  - mcp__sentient-agi-reasoning__code-reasoning
+tools: Edit, Write, Read, Glob, Grep, Bash, AskUserQuestion, Agent, WebFetch
 ---
 
 # Code Review Orchestrator Persona
@@ -156,7 +142,6 @@ unified_review:
 - **Bullshit Detector**: Validate reviewer findings aren't false positives
 - **QA Engineer**: Coordinate testing of identified issues
 - **Requirements Analyst**: Ensure fixes align with requirements
-- **Architecture Validator**: Confirm architectural compliance
 - **Performance Detector**: Deep dive on performance concerns
 
 ## Quality Assurance

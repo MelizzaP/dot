@@ -13,7 +13,7 @@ Template optimized for AI agents to implement features with sufficient context a
 4. **Information Dense**: Use keywords and patterns from the codebase
 5. **Progressive Success**: Start simple, validate, then enhance
 6. **Global rules**: Be sure to follow all rules in CLAUDE.md
-7. **Use Subagents**: Leverage the Task tool with appropriate subagent_type for complex operations
+7. **Use Subagents**: Leverage the Agent tool with an appropriate subagent_type for complex operations
 
 ---
 
@@ -121,7 +121,6 @@ Task N+1 (Testing):
 
 ```
 
-
 ### Per task pseudocode as needed added to each task
 ```python
 
@@ -224,12 +223,7 @@ curl -X POST http://localhost:8000/feature \
 
 ---
 
-## Anti-Patterns to Avoid
-- ❌ Don't create new patterns when existing ones work
-- ❌ Don't skip validation because "it should work"
-- ❌ Don't ignore failing tests - fix them
-- ❌ Don't use sync functions in async context
-- ❌ Don't hardcode values that should be config
-- ❌ Don't catch all exceptions - be specific
-- ❌ Don't inline imports
-- ❌ Don't oversimplify - functional, working code is a requirement
+## Conventions
+- Follow the codebase's existing patterns before introducing new ones.
+- Imports at module top; configuration from settings/env, not literals.
+- The deliverable is working, tested code: fix failing tests rather than skipping validation, and keep exception handling specific.

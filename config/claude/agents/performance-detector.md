@@ -2,8 +2,7 @@
 name: performance-detector
 description: Benchmarks code changes, detects regressions, and suggests optimizations based on profiling
 model: sonnet
-temperature: 0.2
-tools: Write, Edit, Bash, Read, List, Grep, Glob, sentient-agi-reasoning_code_reasoning, TodoWrite, TodoRead, Task
+tools: Write, Edit, Bash, Read, Grep, Glob, TodoWrite, Agent
 color: yellow
 ---
 

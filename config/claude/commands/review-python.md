@@ -4,10 +4,9 @@ allowed-tools:
   - Glob
   - Grep
   - Bash
-  - Task
+  - Agent
   - TodoWrite
   - AskUserQuestion
-  - mcp__sentient-agi-reasoning__code-reasoning
 ---
 # Review Python PR
 
@@ -15,8 +14,8 @@ Follow the `Instructions` below to perform a comprehensive code review of a Pyth
 
 ## Variables
 
-branch_name: $1 (required - the git branch to review)
-pr_number: $2 (optional - the GitHub PR number for additional context)
+branch_name: $0 (required - the git branch to review)
+pr_number: $1 (optional - the GitHub PR number for additional context)
 
 ## Instructions
 
@@ -25,17 +24,15 @@ pr_number: $2 (optional - the GitHub PR number for additional context)
    - If `pr_number` is provided, fetch PR details using `gh pr view <pr_number>`
    - Run `git diff origin/main...HEAD` to see all changes in the branch
    - Run `git log origin/main..HEAD --oneline` to see commit history
-   - **CRITICAL**: Read the actual changed files to get exact line numbers and code context
+   - Read the changed files themselves, not just the diff, to get exact line numbers and context
 
-2. **Deep Code Analysis - REQUIRED**
-   - **You MUST read the actual source files** that were changed using the Read tool
-   - For EVERY issue found, you MUST provide:
+2. **Code Analysis**
+   - For every issue, provide:
      - Exact file path (e.g., `src/services/auth.py`)
      - Exact line number(s) where the issue occurs
      - The actual problematic code snippet from the file
      - Detailed explanation of what's wrong and why
      - A concrete code example showing the fix
-   - Do NOT provide generic feedback without specific file locations and code examples
 
 3. **Invoke Python PR Reviewer Skill**
    - Use the `python-pr-reviewer` skill to perform a comprehensive code review
@@ -157,22 +154,9 @@ Return a well-formatted markdown report with the following structure:
 - **minor**: Issues that should be addressed but don't block merging (minor code smell, missing docstrings)
 - **nitpick**: Style or preference issues (formatting, naming conventions)
 
-## Critical Requirements
-
-- **MANDATORY**: Every issue MUST include exact file path and line number
-- **MANDATORY**: Every issue MUST include the actual problematic code snippet
-- **MANDATORY**: Every issue MUST include a concrete fix with code example
-- **MANDATORY**: Read the actual files to get real code, not just diffs
-- Do NOT provide vague or generic feedback
-- Do NOT skip line numbers or code examples
-- Focus on actionable, copy-paste ready suggestions
-- Consider the broader codebase context and existing patterns
-- Prioritize issues based on actual impact to users and maintainers
-- Be thorough, specific, and constructive in feedback
-
 ## Example Issue Format
 
-Good example:
+Illustrative example (format only; judge each issue on its merits):
 
 ```markdown
 ### 🔴 BLOCKER: SQL Injection Vulnerability in get_user

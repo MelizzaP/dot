@@ -10,10 +10,9 @@ Template optimized for AI agents to implement features incrementally through con
 1. **Atomic Progress**: Each iteration completes ONE verifiable task
 2. **Evidence Required**: No progress without test execution proof
 3. **State Persistence**: Track progress between iterations in .state/
-4. **Anti-Masturbation**: No self-congratulation without concrete results
-5. **Validation First**: Test before declaring completion
-6. **Global rules**: Follow all rules in CLAUDE.md
-7. **Use Subagents**: Leverage the Task tool with appropriate subagent_type for complex operations
+4. **Validation First**: Test before declaring completion
+5. **Global rules**: Follow all rules in CLAUDE.md
+6. **Use Subagents**: Leverage the Agent tool with an appropriate subagent_type for complex operations
 
 ## Goal
 [What needs to be built - be specific about the end state and desires. Unambiguously define acceptance criteria.]
@@ -179,15 +178,15 @@ cat .state/iteration_count.txt
 git status
 ```
 
-### During Iteration Validation
+### Validation commands (run before marking the task complete)
 ```bash
-# Level 1: Immediate Syntax Check (after EVERY file change)
+# Syntax check
 python -m py_compile src/new_file.py
 
-# Level 2: Type Check (after syntax passes)
+# Type check
 mypy src/new_file.py --strict
 
-# Level 3: Import Test (after type check passes)
+# Import test
 python -c "from src.new_file import ClassName"
 ```
 
@@ -218,58 +217,9 @@ FAIL:
   - Log specific error for debugging
 ```
 
-## Anti-Pattern Detection
+## Completion evidence
 
-### Red Flags (STOP if you're doing these)
-```python
-# ❌ WRONG: Placeholder implementation
-def complex_function():
-    pass  # TODO: implement later
-
-# ✅ RIGHT: Functional implementation
-def complex_function():
-    # Actual working code, even if simple
-    return process_data(input_data)
-
-# ❌ WRONG: Untested success claim
-print("Feature implemented successfully!")
-
-# ❌ WRONG: Untested success claim
-console.log("Test passed successfully!")
-
-# ❌ WRONG: Untested success claim
-echo "Validated successfully!")
-
-# ✅ RIGHT: Evidence-based completion
-# Show actual test output:
-# tests/test_feature.py::test_basic PASSED
-
-# ❌ WRONG: Skipping validation
-# "Tests would pass if we ran them"
-
-# ✅ RIGHT: Always run validation
-subprocess.run(["pytest", "tests/"], check=True)
-
-# ❌ WRONG: Faking results with random()
-test_data = hardcoded_constant * Math.random()
-
-# ✅ RIGHT: Always use real data from remote APIs
-test_data = remote_api_call()
-
-# ✅ RIGHT: Always use real data from databases.
-test_data = fetch_data_from_database()
-
-```
-
-### Oversimplification Triggers
-- Replacing error handling with generic try/except
-- Using print() instead of proper logging
-- Hardcoding values that should be configurable
-- Removing functionality to "simplify"
-- Creating mock objects instead of real implementations
-- Using random() instead of real data
-- Doing anything "for now"
-- Changing goals to something the user did not explicitly request.
+A task is complete only when its validation commands have actually run and their output is shown. Placeholder bodies, stand-in or randomized data, mock objects outside unit tests, generic try/except in place of error handling, "for now" shortcuts, and scope changes the user did not ask for all mean the task is not complete.
 
 ## Final Validation Checklist (Per Iteration)
 - [ ] Current task test passes: `pytest tests/test_[task_id].py`

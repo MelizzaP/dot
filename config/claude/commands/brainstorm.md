@@ -6,10 +6,10 @@ allowed-tools:
   - Write
   - Bash
   - AskUserQuestion
-  - Task
+  - Agent
   - WebFetch
-  - mcp__linear__*
-  - mcp__sentient-agi-reasoning__code-reasoning
+  - mcp__claude_ai_Linear__get_issue
+  - mcp__claude_ai_Linear__list_issues
 ---
 
 # Feature Brainstorming Partner
@@ -55,7 +55,7 @@ This is NOT a one-and-done questionnaire. You are a thinking partner who keeps p
 - How will users discover this feature?
 - What's the simplest possible version that delivers value?
 
-**Dig into edge cases (surface at least 5):**
+**Dig into edge cases:**
 - What happens when things go wrong?
 - What if the user has no data? Too much data?
 - What about concurrent users/operations?
@@ -90,18 +90,11 @@ This is NOT a one-and-done questionnaire. You are a thinking partner who keeps p
 
 ### Phase 3: Synthesis Check
 
-Before generating the document, do a final check:
-- Have you asked at least 3 rounds of questions?
-- Have you identified at least 5 edge cases?
-- Have you pushed back on at least 2 assumptions?
-- Have you explored at least one simpler alternative?
-- Are the scope boundaries clear?
-
-If not, go back to Phase 2 and keep probing.
+Before generating the document, confirm that the problem, the scope boundaries, the major edge cases, and a simpler alternative have actually been probed with the user rather than listed. If any of them has not, keep going in Phase 2.
 
 ### Phase 4: Document Generation
 
-**Use extended thinking** to synthesize everything discussed into a comprehensive document.
+Synthesize everything discussed into a comprehensive document.
 
 **Create the output directory** if it doesn't exist:
 ```bash
@@ -213,20 +206,6 @@ mkdir -p brainstorming
 - **Be a skeptic** - your job is to poke holes, not be a yes-man
 - **Keep iterating** - don't rush to document generation
 - **Capture the conversation** - the document should reflect the refinement that happened
-
-## Example Session Flow
-
-1. User runs `/brainstorm AI-1234`
-2. You fetch the ticket, summarize it, ask first round of clarifying questions
-3. User answers, you ask follow-up questions probing deeper
-4. You push back: "Do we really need X? What if we just did Y instead?"
-5. User defends or adjusts scope
-6. You surface edge cases: "What happens when Z?"
-7. User provides decisions on edge cases
-8. You probe security: "Who should NOT have access to this?"
-9. More back and forth...
-10. You confirm readiness and generate the document
-11. Document saved to `brainstorming/feature-name.md`
 
 ## Error Handling
 

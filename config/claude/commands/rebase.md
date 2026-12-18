@@ -1,6 +1,5 @@
 ---
-agent: developer
-tools: Write, Edit, Bash, Read, List, Grep, Glob, sentient-agi-reasoning_code_reasoning, TodoWrite, TodoRead, Task
+allowed-tools: Bash, Read, Edit, Grep, Glob
 description: Rebase current branch with main branch
 ---
 
@@ -19,11 +18,4 @@ You need to perform a git rebase on origin/main and systematically resolve any m
       - Only proceed to the next conflict after tests pass
 4. After all conflicts are resolved and tests pass, complete the rebase with `git rebase --continue`
 
-Be methodical - resolve one conflict at a time, validate with tests, then move to the next. If any tests fail during conflict resolution, fix the issues
-before proceeding.
-
-IMPORTANT:
-- Always run tests after resolving each conflict before continuing
-- Run formatting/linting checks to ensure code quality
-- Only use `git rebase --continue` at the very end when all conflicts are resolved and tests pass
-- If you encounter any issues, stop and report what happened
+Resolve one conflict at a time and validate with tests before moving on. If you hit a problem you cannot resolve from the code, stop and report it rather than guessing.

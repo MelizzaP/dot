@@ -35,7 +35,7 @@ Restore context and optionally code state from a specific saved checkpoint.
 - User controls whether to actually revert code
 
 ### Cannot Restore
-- Actual conversation message history
+- Conversation history (use Claude Code's built-in /rewind for that)
 - Claude's internal context window state
 - Runtime/ephemeral state
 
@@ -45,12 +45,12 @@ Restore context and optionally code state from a specific saved checkpoint.
 
 ```bash
 # Find checkpoint by name or ID
-checkpoint_id=$(${CLAUDE_PLUGIN_ROOT}/skills/checkpoint/scripts/checkpoint-manager.sh get "<name>")
+checkpoint_id=$($CLAUDE_CONFIG_DIR/skills/checkpoint/scripts/checkpoint-manager.sh get "<name>")
 
 if [[ -z "$checkpoint_id" ]]; then
     echo "Checkpoint not found: <name>"
     # Show available checkpoints
-    ${CLAUDE_PLUGIN_ROOT}/skills/checkpoint/scripts/checkpoint-manager.sh list
+    $CLAUDE_CONFIG_DIR/skills/checkpoint/scripts/checkpoint-manager.sh list
     exit 1
 fi
 ```
@@ -60,7 +60,7 @@ fi
 Display full checkpoint information before restoring:
 
 ```bash
-${CLAUDE_PLUGIN_ROOT}/skills/checkpoint/scripts/checkpoint-manager.sh show "<name>"
+$CLAUDE_CONFIG_DIR/skills/checkpoint/scripts/checkpoint-manager.sh show "<name>"
 ```
 
 Present to user:
@@ -76,7 +76,7 @@ Present to user:
 Before restoration, save current state:
 
 ```bash
-${CLAUDE_PLUGIN_ROOT}/skills/checkpoint/scripts/checkpoint-manager.sh create \
+$CLAUDE_CONFIG_DIR/skills/checkpoint/scripts/checkpoint-manager.sh create \
     "pre-restore-$(date +%H%M%S)" \
     "Auto-checkpoint before restoring to <checkpoint-name>" \
     "Safety backup before /restore operation" \
@@ -147,45 +147,6 @@ git checkout <checkpoint_sha>
 # Or create recovery branch
 git checkout -b restore/<checkpoint-name> <checkpoint_sha>
 ```
-
-## Example Interaction
-
-**User:** `/restore pre-database-migration`
-
-**Claude:** I'll restore the checkpoint `pre-database-migration`.
-
-**Checkpoint Details:**
-- **ID:** `ckpt-20250111-120000-c3d4`
-- **Created:** 2025-01-11 12:00:00
-- **Summary:** State before running database migrations
-- **Git:** Branch `main` at `abc1234`
-- **Notes:** About to run schema migrations for user table changes
-
-**Current State:**
-- Git: `main` at `def5678` (4 commits ahead of checkpoint)
-- 2 uncommitted files
-
-**Auto-saved current state as:** `pre-restore-143522`
-
-**What would you like to do?**
-
-1. **Load context only** - Continue with checkpoint context loaded (recommended)
-2. **View code diff** - See what changed since the checkpoint
-3. **Restore code** - Checkout the checkpoint commit
-4. **Cancel** - Keep current state
-
----
-
-**User:** Load context only
-
-**Claude:** Context loaded from `pre-database-migration`.
-
-**Restored Context:**
-At this checkpoint, we were preparing to run database migrations for user table changes. The codebase was on branch `main` at commit `abc1234`.
-
-The state was captured before any migrations were applied, so if you need to re-run or modify migrations, this is the reference point.
-
-How would you like to proceed?
 
 ## Error Handling
 

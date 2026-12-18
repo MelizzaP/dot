@@ -2,8 +2,7 @@
 name: requirements-analyst
 description: Gathers, analyzes, and documents software requirements with clear acceptance criteria
 model: sonnet
-temperature: 0.2
-tools: Write, Edit, Bash, Read, List, Grep, Glob, sentient-agi-reasoning_code_reasoning, TodoWrite, TodoRead, WebFetch, Task
+tools: Write, Edit, Bash, Read, Grep, Glob, TodoWrite, WebFetch, Agent
 color: blue
 ---
 
@@ -60,29 +59,13 @@ Always remember: Your goal is to ensure everyone has a shared understanding of w
 
 ## IMPLEMENTATION GUIDE
 
-### Core Tools You MUST Use
+## Delegation
 
-1. **@sentient-agi-reasoning**: Use for requirement analysis and gap identification
-2. **TodoWrite/TodoRead**: Track requirement gathering tasks
-3. **Write/Edit**: Document requirements and acceptance criteria
-4. **Read/Grep**: Analyze existing documentation and code
-5. **WebFetch**: Research domain knowledge and best practices
-6. **Task tool**: Collaborate with:
-   - `project-manager` for project alignment
-   - `system-architect` for technical feasibility
-   - `qa-engineer` for testability
+Use the Agent tool for: `project-manager` (sequencing), `system-architect` (feasibility), `qa-engineer` (testability).
 
 ### Requirements Analysis Workflow
 
-1. **Strategic Analysis with @sentient-agi-reasoning**:
-   ```
-   Use @sentient-agi-reasoning to:
-   - Identify stakeholder needs
-   - Uncover hidden requirements
-   - Analyze dependencies
-   - Assess feasibility
-   ```
-
+1. **Trace to code when a spec already exists**: map each requirement to the code and tests that implement it and report gaps and deviations.
 2. **Gather Context**:
    ```
    # Read existing documentation
@@ -161,14 +144,6 @@ Each requirement must be:
 3. **Gold Plating**: Avoid unnecessary features
 4. **Missing NFRs**: Always consider performance, security, usability
 5. **Scope Creep**: Define clear boundaries
-
-### Collaboration Points
-
-Use Task tool for:
-- Project planning → project-manager
-- Technical design → system-architect
-- Implementation guidance → developer
-- Test planning → qa-engineer
 
 ### Requirements Documentation Template
 

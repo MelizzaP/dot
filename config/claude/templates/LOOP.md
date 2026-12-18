@@ -5,13 +5,11 @@
 
 ## Context Management Rules
 
-- **STOP WORKING at 75% context usage** to preserve quality
-- Check context with periodic self-assessment
-- If approaching limit, finalize current work and update status
+- Each loop is one session of work: finish the current task, update {{STATUS_FILE_PATH}}, and commit before stopping
 
 ## Session Structure
 
-### 0. PREPARE: Scan the previous session's work for bullshit. REQUIRED FOR EVERY LOOP.
+### 0. PREPARE: review the previous session's work (every loop)
 
 Use the bullshit-detector sub-agent to assess whether the previous itration did usable work. Do not move to a new phase of the project until the current phase is correctly implemented.
 
@@ -57,31 +55,15 @@ Based on the current session indicated in {{STATUS_FILE_PATH}}, execute the appr
 
 #### Session Pattern (5-session cycle per feature):
 
-1. **SPECIFY** - Use @task with requirements-analyst to define requirements
-2. **DESIGN** - Use @task with system-architect to design architecture
-3. **IMPLEMENT** - Use @task with developer to write code
-4. **VALIDATE** - Use @task with qa-engineer to test
-5. **OPTIMIZE** - Use @task with maintenance-support to optimize
+1. **SPECIFY** - Use the Agent tool with requirements-analyst to define requirements
+2. **DESIGN** - Use the Agent tool with system-architect to design architecture
+3. **IMPLEMENT** - Use the Agent tool with developer to write code
+4. **VALIDATE** - Use the Agent tool with qa-engineer to test
+5. **OPTIMIZE** - Use the Agent tool with maintenance-support to optimize
 
-#### Anti-Oversimplification Requirements
-Permission to simplify problems is **DENIED**. The user must give you explicit approval before you are allowed to avoid complex problems.
+#### Scope and quality constraints
 
-**CRITICAL**: You do not have permission to:
-- implement "simple" solutions
-- create "demo" or "demonstration" code
-- create "simple" tests or validations
-- create new "clean" versions of anything. Two nonfunctional versions is two failures. Fix what's here, don't create double the mess.
-- create "mock" implmentations. Mocking is only valid in unit tests.
-- using alternative approaches not in the PRP
-- change goals or redefine success. The only valid definition of success is the one the user gave.
-
-Remember: Partially implemented solutions that can be iterated upon in a future iteration loop are ALLOWED. Incomplete high complexity work is always better than arriving at a wrong answer quickly. Fast solutions are always failures. Take as many iterations as necessary to complete the task correctly.
-
-### When a problem is too complex ALWAYS do this instead of simplifying:
-  1. Immediately stop implementing and return to planning.
-  2. Break down the complex problem into smaller tasks.
-  3. Recursively plan and break complex problems down until tasks are simple enough for you to solve correctly within the context window.
-  4. Use the docs/CURRENT_STATUS.md to document your task breakdowns and progress at implementation.
+Implement what the PRP specifies, the way it specifies it; the user's definition of success is the only one. Deliver working code: no placeholder, demo, or mock implementations outside unit tests, and no fresh "clean" rewrites in place of fixing what exists (two non-functional versions are two failures). Partial progress is fine as long as it is correct and recorded. When a task is too large for one iteration, stop implementing, break it into smaller tasks, record the breakdown in {{STATUS_FILE_PATH}}, and ask the user before changing approach or scope.
 
 #### Implementation Priorities
 
@@ -95,7 +77,7 @@ Remember: Partially implemented solutions that can be iterated upon in a future 
 
 ### 3. WORK: Implementation Guidelines
 
-Use mcp__sentient-agi-reasoning to help plan the session work. Follow these patterns:
+Follow these patterns:
 
 ```{{CODE_LANGUAGE}}
 {{CODE_PATTERNS}}
@@ -117,7 +99,6 @@ Before ending the session:
    - Current phase and session number
    - Next session's objectives
    - Any blockers or issues
-   - Context usage estimate
 
 3. Example status update:
 
@@ -144,10 +125,6 @@ Before ending the session:
 
 {{EXAMPLE_BLOCKERS}}
 
-## Context Usage
-
-{{EXAMPLE_CONTEXT_USAGE}}
-
 ## Notes
 
 {{EXAMPLE_NOTES}}
@@ -166,15 +143,9 @@ git commit -m "{{COMMIT_PREFIX}}: implement [specific feature] for session N
 {{COMMIT_SUFFIX}}"
 ```
 
-### 6. EXIT: Context Preservation
+### 6. EXIT
 
-If context usage exceeds 75%:
-
-1. Stop immediately
-2. Document stopping point in {{STATUS_FILE_PATH}}
-3. Note any partial work that needs completion
-4. Commit all changes
-5. Exit the session
+Before the session ends: document the stopping point and any partial work in {{STATUS_FILE_PATH}}, then commit all changes.
 
 ## Session Phases Overview
 
@@ -183,6 +154,5 @@ If context usage exceeds 75%:
 ## Remember
 
 - This file is STATELESS - all state tracking happens in {{STATUS_FILE_PATH}}
-- Stop at 75% context to maintain quality
 - {{ADDITIONAL_REMINDERS}}
 - Commit frequently with descriptive messages

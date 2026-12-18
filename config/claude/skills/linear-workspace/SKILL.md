@@ -78,7 +78,7 @@ If any validation fails, the script aborts with a clear error message.
 The skill runs a bash script that orchestrates the setup:
 
 ```bash
-${CLAUDE_PLUGIN_ROOT}/skills/linear-workspace/scripts/setup-story-workspace.sh \
+$CLAUDE_CONFIG_DIR/skills/linear-workspace/scripts/setup-story-workspace.sh \
     "$STORY_NUMBER" \
     "$SLUG" \
     "$SERVICE_NAME"
