@@ -1,0 +1,20 @@
+profile_id = "example"
+zone = "America/New_York"
+workdays = [1, 2, 3, 4, 5]
+holidays = []
+work_start = "09:00"
+morning_end = "12:00"
+work_end = "17:00"
+slack_id = "ME"
+github_login = "reviewer"
+channels = ["C-requests"]
+repos = ["example/service"]
+calendars = ["example-calendar"]
+coding_minutes = 90
+coding_buffer_minutes = 10
+
+[pomodoro]
+focus_minutes = 25
+short_break_minutes = 3
+sessions_per_set = 4
+long_break_minutes = 15
