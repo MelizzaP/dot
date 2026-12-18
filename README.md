@@ -11,8 +11,16 @@
 - [Obsidian](https://obsidian.md/)
 - Homebrew `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`
 - [Open Dyslexic Font](https://www.nerdfonts.com/font-downloads), then in Font Book application click file add font for this user
-- add .localrc add, `eval "$(/opt/homebrew/bin/brew shellenv)"
-- add open ai and anthropic api keys to `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` to localrc
+- Before adding credentials, restrict `~/.localrc` to your user. These commands preserve existing contents:
+
+	```sh
+	touch ~/.localrc
+	chmod 600 ~/.localrc
+	```
+
+	Verify that `stat -f '%Lp' ~/.localrc` prints `600`.
+- Fish loads `~/.localrc` on startup. Add `/opt/homebrew/bin/brew shellenv fish | source` and export `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` there.
+- For OpenCode's read-only MongoDB MCP, add `set -g MDB_MCP_CONNECTION_STRING '<read-only Atlas URI>'` to `~/.localrc`. Connect `mongodb-atlas` through `/mcps`.
 - brew install
     - git
     - gh

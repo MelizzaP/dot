@@ -5,6 +5,38 @@
     { "action": "linearwrite_*", "resource": "*", "effect": "deny" },
     { "action": "opencode_list_mcp_resources", "resource": "linearwrite", "effect": "deny" },
     { "action": "opencode_read_mcp_resource", "resource": "linearwrite:*", "effect": "deny" },
+    { "action": "gws-*", "resource": "*", "effect": "deny" },
+    { "action": "gws-gmail_search_threads", "resource": "*", "effect": "allow" },
+    { "action": "gws-gmail_get_thread", "resource": "*", "effect": "allow" },
+    { "action": "gws-gmail_get_message", "resource": "*", "effect": "allow" },
+    { "action": "gws-gmail_list_labels", "resource": "*", "effect": "allow" },
+    { "action": "gws-gmail_list_drafts", "resource": "*", "effect": "allow" },
+    { "action": "gws-gmail_get_draft", "resource": "*", "effect": "allow" },
+    { "action": "gws-gmail_list_filters", "resource": "*", "effect": "allow" },
+    { "action": "gws-calendar_list_calendars", "resource": "*", "effect": "allow" },
+    { "action": "gws-calendar_list_events", "resource": "*", "effect": "allow" },
+    { "action": "gws-calendar_get_event", "resource": "*", "effect": "allow" },
+    { "action": "gws-calendar_search_events", "resource": "*", "effect": "allow" },
+    { "action": "gws-calendar_suggest_time", "resource": "*", "effect": "allow" },
+    { "action": "gws-drive_search_files", "resource": "*", "effect": "allow" },
+    { "action": "gws-drive_list_recent_files", "resource": "*", "effect": "allow" },
+    { "action": "gws-drive_get_file_metadata", "resource": "*", "effect": "allow" },
+    { "action": "gws-drive_read_file_content", "resource": "*", "effect": "allow" },
+    { "action": "gws-drive_download_file_content", "resource": "*", "effect": "allow" },
+    { "action": "gws-drive_get_file_permissions", "resource": "*", "effect": "allow" },
+    { "action": "gws-drive_list_file_revisions", "resource": "*", "effect": "allow" },
+    { "action": "gws-drive_list_shared_drives", "resource": "*", "effect": "allow" },
+    { "action": "gws-drive_get_shared_drive_metadata", "resource": "*", "effect": "allow" },
+    { "action": "gws-docs_read_doc", "resource": "*", "effect": "allow" },
+    { "action": "gws-sheets_get_spreadsheet", "resource": "*", "effect": "allow" },
+    { "action": "gws-sheets_get_values", "resource": "*", "effect": "allow" },
+    { "action": "gws-slides_read_presentation", "resource": "*", "effect": "allow" },
+    { "action": "gws-slides_read_slide_page", "resource": "*", "effect": "allow" },
+    { "action": "gws-slides_read_slide_page_thumbnail", "resource": "*", "effect": "allow" },
+    { "action": "gws-chat_search_conversations", "resource": "*", "effect": "allow" },
+    { "action": "gws-chat_search_messages", "resource": "*", "effect": "allow" },
+    { "action": "gws-chat_list_messages", "resource": "*", "effect": "allow" },
+    { "action": "gws-chat_list_memberships", "resource": "*", "effect": "allow" },
     { "action": "subagent", "resource": "linear-writer", "effect": "ask" },
     { "action": "skill", "resource": "architect", "effect": "allow" },
     { "action": "skill", "resource": "arena", "effect": "allow" },
@@ -146,7 +178,11 @@
       },
       "slack": {
         "type": "remote",
-        "url": "https://mcp.slack.com/mcp"
+        "url": "https://mcp.slack.com/mcp",
+        "oauth": {
+          "client_id": "1601185624273.8899143856786",
+          "redirect_uri": "http://localhost:3118/callback"
+        }
       },
       "linear": {
         "type": "remote",
@@ -159,6 +195,69 @@
       "notion": {
         "type": "remote",
         "url": "https://mcp.notion.com/mcp"
+      },
+      "gws-gmail": {
+        "type": "remote",
+        "url": "https://gmailmcp.googleapis.com/mcp/v1",
+        "oauth": {
+          "client_id": "{file:~/.local/share/opencode/google-workspace/client_id}",
+          "client_secret": "{file:~/.local/share/opencode/google-workspace/client_secret}",
+          "scope": "https://www.googleapis.com/auth/gmail.readonly"
+        }
+      },
+      "gws-calendar": {
+        "type": "remote",
+        "url": "https://calendarmcp.googleapis.com/mcp/v1",
+        "oauth": {
+          "client_id": "{file:~/.local/share/opencode/google-workspace/client_id}",
+          "client_secret": "{file:~/.local/share/opencode/google-workspace/client_secret}",
+          "scope": "https://www.googleapis.com/auth/calendar.readonly"
+        }
+      },
+      "gws-drive": {
+        "type": "remote",
+        "url": "https://drivemcp.googleapis.com/mcp/v1",
+        "oauth": {
+          "client_id": "{file:~/.local/share/opencode/google-workspace/client_id}",
+          "client_secret": "{file:~/.local/share/opencode/google-workspace/client_secret}",
+          "scope": "https://www.googleapis.com/auth/drive.readonly"
+        }
+      },
+      "gws-docs": {
+        "type": "remote",
+        "url": "https://docsmcp.googleapis.com/mcp/v1",
+        "oauth": {
+          "client_id": "{file:~/.local/share/opencode/google-workspace/client_id}",
+          "client_secret": "{file:~/.local/share/opencode/google-workspace/client_secret}",
+          "scope": "https://www.googleapis.com/auth/documents.readonly"
+        }
+      },
+      "gws-sheets": {
+        "type": "remote",
+        "url": "https://sheetsmcp.googleapis.com/mcp/v1",
+        "oauth": {
+          "client_id": "{file:~/.local/share/opencode/google-workspace/client_id}",
+          "client_secret": "{file:~/.local/share/opencode/google-workspace/client_secret}",
+          "scope": "https://www.googleapis.com/auth/spreadsheets.readonly"
+        }
+      },
+      "gws-slides": {
+        "type": "remote",
+        "url": "https://slidesmcp.googleapis.com/mcp/v1",
+        "oauth": {
+          "client_id": "{file:~/.local/share/opencode/google-workspace/client_id}",
+          "client_secret": "{file:~/.local/share/opencode/google-workspace/client_secret}",
+          "scope": "https://www.googleapis.com/auth/presentations.readonly"
+        }
+      },
+      "gws-chat": {
+        "type": "remote",
+        "url": "https://chatmcp.googleapis.com/mcp/v1",
+        "oauth": {
+          "client_id": "{file:~/.local/share/opencode/google-workspace/client_id}",
+          "client_secret": "{file:~/.local/share/opencode/google-workspace/client_secret}",
+          "scope": "https://www.googleapis.com/auth/chat.messages.readonly https://www.googleapis.com/auth/chat.spaces.readonly https://www.googleapis.com/auth/chat.memberships.readonly https://www.googleapis.com/auth/chat.users.readstate.readonly"
+        }
       },
       "sentient-agi-reasoning": {
         "type": "local",
@@ -188,10 +287,12 @@
       },
       "mongodb-atlas": {
         "type": "local",
-        "command": ["npx", "-y", "mongodb-mcp-server", "--readOnly"],
-        "environment": {
-          "MDB_MCP_CONNECTION_STRING": "{file:~/.config/opencode/secrets/mongodb_atlas_connection_string}"
-        },
+        "command": [
+          "/opt/homebrew/bin/fish", "--no-config",
+          "-C", "set fish (status fish-path)",
+          "-C", "test -n \"$MDB_MCP_CONNECTION_STRING\"; or set -gx MDB_MCP_CONNECTION_STRING ($fish --no-config -c 'source ~/.localrc &>/dev/null; printf %s \"$MDB_MCP_CONNECTION_STRING\"')",
+          "-c", "exec npx -y mongodb-mcp-server --readOnly"
+        ],
         "disabled": true
       },
       "hatch-terraform-docs": {
