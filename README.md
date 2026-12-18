@@ -36,6 +36,7 @@
     - expert
     - --cask claude-code
     - mcp-grafana
+- Install [Hex](https://anoma.ly/hex/mac) for voice dictation with `brew install --cask anomalyco/tap/hex`.
 - setup github ssh key
     - `ssh-keygen -t ed25519 -C "melissa.patterson.va@gmail.com"`
     - `pbcopy < .ssh/id_ed25519.pub`
