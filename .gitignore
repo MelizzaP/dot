@@ -13,6 +13,7 @@ config/**
 !config/opencode/agent
 !config/opencode/agent/elixir.md
 !config/opencode/agents
+!config/opencode/agents/executive-assistant.md
 !config/opencode/agents/review-loop-reviewer.md
 !config/opencode/plugins
 !config/opencode/plugins/speak
@@ -27,8 +28,23 @@ config/**
 !config/opencode/skills/review-loop/evals/*/prompt.md
 !config/opencode/skills/review-loop/evals/*/graders/*.md
 !config/opencode/skills/review-loop/scripts/*.py
+!config/opencode/skills/shipping-prs-from-worktrees
+!config/opencode/skills/shipping-prs-from-worktrees/**/
+!config/opencode/skills/shipping-prs-from-worktrees/SKILL.md
+!config/opencode/skills/shipping-prs-from-worktrees/references/shipping.md
+!config/opencode/skills/shipping-prs-from-worktrees/scripts/daily_note.py
 !config/opencode/skills/speak
 !config/opencode/skills/speak/SKILL.md
+!config/opencode/skills/work-focus
+!config/opencode/skills/work-focus/SKILL.md
+!config/opencode/skills/work-intake
+!config/opencode/skills/work-intake/SKILL.md
+!config/opencode/workday
+!config/opencode/workday/pyproject.toml
+!config/opencode/workday/uv.lock
+!config/opencode/workday/work.example.toml
+!config/opencode/workday/workday
+!config/opencode/workday/workday/*.py
 config/fish/fish_variables
 cli/**
 

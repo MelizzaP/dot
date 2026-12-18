@@ -38,6 +38,9 @@
     { "action": "gws-chat_list_messages", "resource": "*", "effect": "allow" },
     { "action": "gws-chat_list_memberships", "resource": "*", "effect": "allow" },
     { "action": "subagent", "resource": "linear-writer", "effect": "ask" },
+    { "action": "skill", "resource": "work-intake", "effect": "deny" },
+    { "action": "skill", "resource": "work-focus", "effect": "deny" },
+    { "action": "workday_*", "resource": "*", "effect": "deny" },
     { "action": "skill", "resource": "architect", "effect": "allow" },
     { "action": "skill", "resource": "arena", "effect": "allow" },
     { "action": "skill", "resource": "automate-me", "effect": "allow" },
@@ -335,6 +338,13 @@
         "type": "remote",
         "url": "https://hatch-mcp-assistant-2-gateway.angler-elver.ts.net/mcp",
         "disabled": true
+      },
+      "workday": {
+        "type": "local",
+        "cwd": "{env:HOME}/.config/opencode/workday",
+        "command": ["uv", "run", "--locked", "--no-dev", "-m", "workday.server"],
+        "pool": true,
+        "codemode": false
       }
     }
   },
