@@ -129,7 +129,7 @@ Remember: Your success depends on the team's success. Focus on removing obstacle
 
 4. **Generate PRP Documents**:
    ```
-   Follow templates in ~/.claude/templates/
+   Follow templates in `$CLAUDE_CONFIG_DIR/templates/`
    Include all context for developers
    Define clear acceptance criteria
    ```

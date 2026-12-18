@@ -14,10 +14,10 @@ A checkpointing and session management system for Claude Code that enables savin
 
 ## Installation
 
-The skills are installed in `~/.claude/skills/`:
+The skills are installed in `$CLAUDE_CONFIG_DIR/skills/`:
 
 ```
-~/.claude/skills/
+$CLAUDE_CONFIG_DIR/skills/
 ├── checkpoint/
 │   ├── SKILL.md
 │   ├── scripts/
@@ -214,19 +214,19 @@ git checkout -b recovery/my-checkpoint <sha>
 
 ```bash
 # Keep only last 20 checkpoints
-~/.claude/skills/checkpoint/scripts/checkpoint-manager.sh cleanup 20
+"$CLAUDE_CONFIG_DIR/skills/checkpoint/scripts/checkpoint-manager.sh" cleanup 20
 ```
 
 ### Export a Checkpoint
 
 ```bash
-~/.claude/skills/checkpoint/scripts/checkpoint-manager.sh export my-checkpoint exported.json
+"$CLAUDE_CONFIG_DIR/skills/checkpoint/scripts/checkpoint-manager.sh" export my-checkpoint exported.json
 ```
 
 ### Delete Specific Checkpoint
 
 ```bash
-~/.claude/skills/checkpoint/scripts/checkpoint-manager.sh delete my-checkpoint
+"$CLAUDE_CONFIG_DIR/skills/checkpoint/scripts/checkpoint-manager.sh" delete my-checkpoint
 ```
 
 ## Troubleshooting
@@ -235,7 +235,7 @@ git checkout -b recovery/my-checkpoint <sha>
 |-------|----------|
 | "No checkpoints found" | Run `/checkpoint` to create your first one |
 | "Checkpoint not found" | Run `/checkpoints` to see available names |
-| Script permission denied | Run `chmod +x ~/.claude/skills/checkpoint/scripts/*.sh` |
+| Script permission denied | Run `chmod +x "$CLAUDE_CONFIG_DIR"/skills/checkpoint/scripts/*.sh` |
 | jq not found | Install jq: `brew install jq` (macOS) or `apt install jq` (Linux) |
 | Git SHA doesn't exist | Commit may have been garbage collected; skip git restore |
 
@@ -266,8 +266,8 @@ This system provides **context checkpointing**, not true session state restorati
 
 To extend or modify:
 
-1. Skills are in `~/.claude/skills/<name>/SKILL.md`
-2. Core logic is in `~/.claude/skills/checkpoint/scripts/checkpoint-manager.sh`
+1. Skills are in `$CLAUDE_CONFIG_DIR/skills/<name>/SKILL.md`
+2. Core logic is in `$CLAUDE_CONFIG_DIR/skills/checkpoint/scripts/checkpoint-manager.sh`
 3. Test changes in a non-critical project first
 
 ## Version

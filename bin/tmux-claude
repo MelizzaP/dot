@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Count windows with a Claude Code status flag set (@claude).
-# Hooks in ~/.claude/settings.json stamp each window with one of two icons:
+# Hooks in $CLAUDE_CONFIG_DIR/settings.json stamp each window with one of two icons:
 #   󰀦  — Claude needs user input
 #   󰸞  — Claude finished a turn
 # Output goes to tmux status-right; empty when no windows are flagged.

@@ -52,7 +52,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.dot/claude/hooks/no-claude-attribution.sh",
+            "command": "\"$CLAUDE_CONFIG_DIR/hooks/no-claude-attribution.sh\"",
             "timeout": 5
           }
         ]
@@ -64,7 +64,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.dot/claude/hooks/lsp-diagnostics.sh"
+            "command": "\"$CLAUDE_CONFIG_DIR/hooks/lsp-diagnostics.sh\""
           }
         ]
       }

@@ -35,7 +35,8 @@ DEFAULT_RATE = "300"
 
 
 def find_transcript(session_id: str) -> Path:
-    projects = Path.home() / ".claude" / "projects"
+    config_dir = Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude"))
+    projects = config_dir / "projects"
     matches = sorted(projects.glob(f"*/{session_id}.jsonl"), key=lambda p: p.stat().st_mtime)
     if not matches:
         sys.exit(f"speak: no transcript found for session {session_id}")

@@ -37,7 +37,7 @@ fi
 ### Step 2: List Checkpoints
 
 ```bash
-~/.claude/skills/checkpoint/scripts/checkpoint-manager.sh list
+"$CLAUDE_CONFIG_DIR/skills/checkpoint/scripts/checkpoint-manager.sh" list
 ```
 
 ### Step 3: Format and Display Results
@@ -84,7 +84,7 @@ For each checkpoint, display:
 To see full details of a specific checkpoint:
 
 ```bash
-~/.claude/skills/checkpoint/scripts/checkpoint-manager.sh show <name-or-id>
+"$CLAUDE_CONFIG_DIR/skills/checkpoint/scripts/checkpoint-manager.sh" show <name-or-id>
 ```
 
 This shows:

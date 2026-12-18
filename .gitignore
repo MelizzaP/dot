@@ -32,15 +32,25 @@ config/**
 config/fish/fish_variables
 cli/**
 
-claude/*
-!claude/agents
-!claude/skills
-claude/skills/synced/*
-!claude/templates
-!claude/hooks
-!claude/commands
-!claude/settings.json
+/claude/
+!config/claude/
+!config/claude/settings.json
+!config/claude/agents/
+!config/claude/agents/**
+!config/claude/commands/
+!config/claude/commands/**
+!config/claude/hooks/
+!config/claude/hooks/**
+!config/claude/templates/
+!config/claude/templates/**
+!config/claude/skills/
+!config/claude/skills/**
+config/claude/skills/synced/
+config/claude/skills/.trash/
+config/claude/skills/**/__pycache__/
+config/claude/skills/**/*.bak-*
 CLAUDE.md
+!config/claude/CLAUDE.md
 
 config/opencode/secrets/
 .opencode

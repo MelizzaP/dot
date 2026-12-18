@@ -200,7 +200,7 @@ Order by fit first. Within the same fit tier, put Green/Unknown before Yellow be
    access-confirmation dialog with nowhere to display it.
 3. Test the sender directly before wiring up cron:
    ```
-   python3 ~/.dot/claude/skills/job-search/scripts/send-email.py --subject "test" --body-file <(echo "hello")
+   python3 "$CLAUDE_CONFIG_DIR/skills/job-search/scripts/send-email.py" --subject "test" --body-file <(echo "hello")
    ```
 
 ## Scheduling (weekly, unattended)

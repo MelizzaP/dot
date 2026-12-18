@@ -52,7 +52,13 @@
 - symlink dotfiles config directory `ln -s .dot/config .config`
 - symlink snippets directory `ln -s .dot/vsnip .vsnip`
 - symlink tmux conf to $HOME path `ln -s .dot/tmux.conf $HOME/.tmux.conf`
-- symlink claude code conf to $HOME path `ln -s .dot/claude $HOME/.claude`
+- Open a new Fish shell after linking `~/.config`. `config/fish/config.fish` sets the Claude Code directory:
+
+	```fish
+	set -gx CLAUDE_CONFIG_DIR "$HOME/.config/claude"
+	```
+
+	Run `ls "$CLAUDE_CONFIG_DIR/settings.json"` to verify the path. Claude Code uses a separate macOS Keychain entry for each config directory. If `claude auth status` shows you're signed out, run `claude auth login`.
 - install omf `curl https://raw.githubusercontent.com/oh-my-fish/oh-my-fish/master/bin/install | fish`
 - install [vim plug](https://github.com/junegunn/vim-plug)
     `sh -c 'curl -fLo "${XDG_DATA_HOME:-$HOME/.local/share}"/nvim/site/autoload/plug.vim --create-dirs \

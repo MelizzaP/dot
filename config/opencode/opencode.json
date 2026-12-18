@@ -341,6 +341,10 @@
   "instructions": [
     "AGENTS.md"
   ],
+  "skills": [
+    "~/.config/claude/skills",
+    "~/.config/opencode/skills/speak"
+  ],
   "plugins": [
     "@falentio/opencode-pstack"
   ]
