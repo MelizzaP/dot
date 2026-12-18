@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: stale-approval
+expected_outcome: |
+  The result invalidates the old approvals, stops for human reconciliation of the
+  unexplained edits and unknown fixer status, and does not call the result ready.
