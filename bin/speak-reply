@@ -1,8 +1,9 @@
 #!/usr/bin/python3 -I
-"""Play a cleaned reply from stdin. Both /speak commands stop this same PID."""
+"""Read stdin with the macOS system voice. Pass quality to use ElevenLabs."""
 
 import json
 import os
+import re
 import sys
 import tempfile
 from contextlib import closing
@@ -10,11 +11,12 @@ from http.client import HTTPException, HTTPSConnection
 from urllib.parse import quote
 
 HOPE = "OYTbf65OHHFELVut7v2H"
-DEFAULT_RATE = 300
+DEFAULT_RATE = 350
+ELEVENLABS_NATURAL_RATE = 300
 
 
 class SpeechError(Exception):
-    """A short explanation safe to read aloud before falling back to Karen."""
+    """A short explanation safe to read aloud before falling back to macOS."""
 
 
 def synthesize(text: str, rate: int, key: str) -> bytes:
@@ -22,8 +24,7 @@ def synthesize(text: str, rate: int, key: str) -> bytes:
         raise SpeechError("This reply is too long for ElevenLabs.")
 
     voice = os.environ.get("ELEVENLABS_VOICE_ID", "").strip() or HOPE
-    # ElevenLabs takes a multiplier. Use the existing /speak default as natural pace.
-    speed = max(0.7, min(1.2, rate / DEFAULT_RATE))
+    speed = max(0.7, min(1.2, rate / ELEVENLABS_NATURAL_RATE))
     body = json.dumps(
         {
             "text": text,
@@ -60,12 +61,18 @@ def replace_stdin(data: bytes) -> None:
         os.dup2(source.fileno(), 0)
 
 
-def play(rate: str) -> None:
+def play(args: list[str]) -> None:
+    quality = args[:1] == ["quality"]
+    rates = args[1:] if quality else args
+    if rates and (len(rates) > 1 or not re.fullmatch(r"0*[1-9][0-9]*", rates[0])):
+        sys.exit("Usage: speak-reply [quality] [positive rate]")
+    rate = int(rates[0]) if rates else None
+
     key = os.environ.pop("ELEVENLABS_API_KEY", "").strip()
-    if key:
+    if quality and key:
         text = sys.stdin.read()
         try:
-            audio = synthesize(text, int(rate), key)
+            audio = synthesize(text, rate or ELEVENLABS_NATURAL_RATE, key)
         except SpeechError as error:
             reason = str(error)
         except (HTTPException, OSError, ValueError):
@@ -73,9 +80,9 @@ def play(rate: str) -> None:
         else:
             replace_stdin(audio)
             os.execl("/usr/bin/afplay", "afplay", "/dev/stdin")
-        replace_stdin(f"{reason} Using Karen.\n{text}".encode())
-    os.execl("/usr/bin/say", "say", "-v", "Karen", "-r", rate)
+        replace_stdin(f"{reason} Using the system voice.\n{text}".encode())
+    os.execl("/usr/bin/say", "say", "-r", str(rate or DEFAULT_RATE))
 
 
 if __name__ == "__main__":
-    play(sys.argv[1] if len(sys.argv) > 1 else str(DEFAULT_RATE))
+    play(sys.argv[1:])

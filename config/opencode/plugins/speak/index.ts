@@ -29,26 +29,51 @@ function latestReply(messages: Messages): string | undefined {
   }
 }
 
-function isTableDelimiter(line: string | undefined): boolean {
-  return (
-    line?.includes("|") === true &&
-    line
-      .trim()
-      .replace(/^\||\|$/g, "")
-      .split("|")
-      .every((cell) => /^:?-+:?$/.test(cell.trim()))
-  )
-}
-
+const fenceMarker = /^(?:`{3,}|~{3,})/
+const inlineCode = /`([^`\n]+)`/g
+const cellSeparator = /(?<!\\)\|/g
 const path = /(?<![\w/])(?:~|\.{1,2})?\/(?:[\w.@-]+\/)*([\w.@-]+)(?::\d+(?::\d+)?)?/g
 
-function toSpeech(markdown: string): string {
+function tableCells(line: string): string[] {
+  const text = line.trim()
+  if (!text.includes("|") || fenceMarker.test(text)) return []
+  const escaped = text.replace(inlineCode, (span) => span.replace(cellSeparator, "\\|"))
+  const cells = escaped.split(cellSeparator)
+  if (cells.length < 2) return []
+  if (cells[0] === "") cells.shift()
+  if (cells.at(-1) === "") cells.pop()
+  return cells.map((cell) => cell.trim().replaceAll("\\|", "|"))
+}
+
+function tableHeaders(line: string, separator: string | undefined): string[] {
+  if (!line.includes("|") || !separator) return []
+  const dividers = tableCells(separator)
+  if (!dividers.length || !dividers.every((cell) => /^:?-+:?$/.test(cell))) return []
+  const headers = tableCells(line)
+  if (headers.length !== dividers.length) return []
+  return headers.map((header, i) => inlineSpeech(header).replace(/:$/, "") || `Column ${i + 1}`)
+}
+
+function speakRow(headers: string[], cells: string[]): string {
+  const parts: string[] = []
+  for (const [index, header] of headers.entries()) {
+    const value = inlineSpeech(cells[index] ?? "")
+      .replace(/(?<=\d)\s*%/g, " percent")
+      .replace(/\b(\d+(?:\.\d+)?)\s*ms\b/g, (_, n: string) => n + (n === "1" ? " millisecond" : " milliseconds"))
+    if (!value) continue
+    const part = index ? `${header}: ${value}` : value
+    parts.push(/[.!?]$/.test(part) ? part : part + ".")
+  }
+  return parts.join(" ")
+}
+
+function toSpeech(markdown: string, tables: boolean): string {
   const lines = markdown.split(/\r?\n/)
   const kept: string[] = []
   let fence = ""
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index].trim()
-    const marker = line.match(/^(`{3,}|~{3,})/)?.[0]
+    const marker = line.match(fenceMarker)?.[0]
     if (fence) {
       if (marker === line && marker.startsWith(fence)) fence = ""
       continue
@@ -57,20 +82,32 @@ function toSpeech(markdown: string): string {
       fence = marker
       continue
     }
-    if (line.includes("|") && isTableDelimiter(lines[index + 1])) {
+    const headers = tableHeaders(line, lines[index + 1])
+    if (headers.length) {
       index++
-      while (lines[index + 1]?.includes("|")) index++
+      while (index + 1 < lines.length) {
+        const row = tableCells(lines[index + 1])
+        if (!row.length) break
+        if (tables) kept.push(speakRow(headers, row))
+        index++
+      }
       continue
     }
     if (line.startsWith("|") || /^([-*_])(?:\s*\1){2,}$/.test(line)) continue
-    kept.push(line.replace(/^(?:[-*+]|\d+[.)]|#+|>+)\s+/, ""))
+    kept.push(inlineSpeech(line.replace(/^(?:[-*+]|\d+[.)]|#+|>+)\s+/, "")))
   }
   return kept
     .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+}
+
+function inlineSpeech(text: string): string {
+  return text
     .replace(/<\/?[A-Za-z][^>\n]*>/g, "")
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/https?:\/\/\S+/g, "")
-    .replace(/`([^`\n]+)`/g, (_, code: string) => {
+    .replace(inlineCode, (_, code: string) => {
       const filename = code.replace(path, "$1")
       return filename.length <= 40 ? filename : ""
     })
@@ -81,7 +118,6 @@ function toSpeech(markdown: string): string {
     .replaceAll("→", " to ")
     .replaceAll("`", "")
     .replace(/[ \t]{2,}/g, " ")
-    .replace(/\n{3,}/g, "\n\n")
     .trim()
 }
 
@@ -93,7 +129,8 @@ export default Plugin.define({
     await ctx.command.transform((editor) => {
       editor.add({
         name: "speak",
-        description: "Read the previous reply with ElevenLabs or macOS [rate | stop]",
+        description:
+          "Read the previous reply: [quality] [tables] [rate] or stop. Defaults to macOS at 350 WPM. Use quality for ElevenLabs.",
         async execute({ sessionID, prompt }) {
           const argument = prompt.text.trim()
           if (argument === "stop") {
@@ -102,9 +139,17 @@ export default Plugin.define({
             return
           }
 
-          const rate = argument || "300"
-          if (!/^\d+$/.test(rate) || !Number.isSafeInteger(Number(rate)) || Number(rate) < 1) {
-            throw new Error("Usage: /speak [positive rate | stop]")
+          const args = argument ? argument.split(/\s+/) : []
+          const quality = args[0] === "quality"
+          const rateIndex = quality ? 1 : 0
+          const tables = args[rateIndex] === "tables"
+          if (tables) args.splice(rateIndex, 1)
+          const [rate, extra] = args.slice(rateIndex)
+          if (
+            extra !== undefined ||
+            (rate !== undefined && (!/^0*[1-9]\d*$/.test(rate) || !Number.isSafeInteger(Number(rate))))
+          ) {
+            throw new Error("Usage: /speak [quality] [tables] [positive rate] | /speak stop")
           }
 
           const request = { owner }
@@ -112,16 +157,16 @@ export default Plugin.define({
           try {
             const reply = latestReply(await ctx.session.context({ sessionID }))
             if (pending !== request) return
-            const text = toSpeech(reply ?? "")
+            const text = toSpeech(reply ?? "", tables)
             if (!text) throw new Error("No previous reply with speakable text")
 
             await stopPlayback()
             if (pending !== request) return
 
-            // Load ~/.localrc on each invocation. exec keeps one PID through playback.
+            // Only ElevenLabs needs ~/.localrc. exec keeps one PID through playback.
             const child = spawn(
               "/opt/homebrew/bin/fish",
-              ["-c", "exec ~/.dot/bin/speak-reply $argv", rate],
+              [quality ? "-c" : "-Nc", "exec ~/.dot/bin/speak-reply $argv", ...args],
               { stdio: ["pipe", "ignore", "inherit"] },
             )
             const started = once(child, "spawn")
