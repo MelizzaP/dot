@@ -3,8 +3,16 @@ set -eu
 
 title=$(tmux display-message -p -t "$1" '#{window_name}')
 reason=$2
+sound=$(tmux show-options -gqv @opencode_alert_sound)
 
-/usr/bin/afplay -v 0.3 /System/Library/Sounds/Ping.aiff &
+if [[ "$sound" != off ]]; then
+  sound=${sound:-Ping}
+  if [[ "$sound" != /* ]]; then
+    sound="/System/Library/Sounds/$sound.aiff"
+  fi
+  /usr/bin/afplay -v 0.3 "$sound" &
+fi
+
 /usr/bin/osascript - "$title" "$reason" <<'APPLESCRIPT'
 on run argv
   display notification (item 2 of argv) with title (item 1 of argv)

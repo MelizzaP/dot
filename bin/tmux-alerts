@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
 set -eu
 
+show_status=0
+if [[ ${1:-} == --status ]]; then
+  show_status=1
+fi
+
 TAB=$(printf '\t')
 format='#{window_id}	#{pane_id}	#{pane_active}	#{@opencode_attention}	#{window_bell_flag}	#{@claude}	#{session_name}:#{window_index} #W'
 
-list=$(tmux list-panes -a -F "$format" | awk -F "$TAB" '
+list=$(tmux list-panes -a -F "$format" | awk -F "$TAB" -v show_status="$show_status" '
+  function badge(state, icon, color) {
+    return totals[state] ? sprintf("#[fg=%s,bold]%s %d #[default]", color, icon, totals[state]) : ""
+  }
   BEGIN { priority["input"] = 3; priority["failed"] = 2; priority["done"] = 1 }
   !($1 in display) {
     windows[++count] = $1
@@ -17,18 +25,30 @@ list=$(tmux list-panes -a -F "$format" | awk -F "$TAB" '
     (priority[$4] == best[$1] && substr($2, 2) + 0 < substr(target[$1], 2) + 0)) {
     best[$1] = priority[$4]
     target[$1] = $2
-    opencode[$1] = "[OpenCode: " $4 "] "
+    opencode[$1] = $4
   }
   END {
+    if (show_status) {
+      for (window in opencode) totals[opencode[window]]++
+      summary = badge("input", "󰀦", "#dbbc7f") badge("failed", "󰀩", "#e67e80") badge("done", "󰸞", "#a7c080")
+      if (summary != "") printf "#[fg=#83c092,bold]OpenCode #[default]%s", summary
+      exit
+    }
     for (i = 1; i <= count; i++) {
       window = windows[i]
       if (best[window] || bell[window] || claude[window]) {
         pane = best[window] ? target[window] : active[window]
-        print pane FS bell[window] claude[window] opencode[window] display[window]
+        label = best[window] ? "[OpenCode: " opencode[window] "] " : ""
+        print pane FS bell[window] claude[window] label display[window]
       }
     }
   }
 ')
+
+if [[ $show_status == 1 ]]; then
+  printf '%s' "$list"
+  exit 0
+fi
 
 selection=$(printf '%s\n' "${list:-(no alerts)}" |
   fzf --reverse --delimiter="$TAB" --with-nth=2.. --no-multi --prompt='alerts > ') || exit 0
