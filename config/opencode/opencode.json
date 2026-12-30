@@ -288,6 +288,19 @@
         ],
         "disabled": true
       },
+      "postgres-assistant-2": {
+        "type": "local",
+        "protocol": "legacy",
+        "command": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-postgres@0.6.2",
+          "postgresql://hatch-elixir@127.0.0.1:5433/hatch-elixir"
+        ],
+        "environment": {
+          "PGPASSWORD": "{env:HATCH_ASSISTANT_2_PGPASSWORD}"
+        }
+      },
       "mongodb-atlas": {
         "type": "local",
         "command": [
@@ -345,6 +358,20 @@
         "command": ["uv", "run", "--locked", "--no-dev", "-m", "workday.server"],
         "pool": true,
         "codemode": false
+      },
+      "playwright": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@playwright/mcp@0.0.88",
+          "--browser",
+          "chrome",
+          "--isolated",
+          "--caps=devtools,testing",
+          "--output-dir",
+          ".playwright-mcp"
+        ]
       }
     }
   },
